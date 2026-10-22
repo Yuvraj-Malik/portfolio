@@ -122,7 +122,7 @@ const PROJECTS = [
       { label: "Submission Latency", value: "<200ms", context: "p95" },
       { label: "Event Uptime", value: "100%", context: "zero downtime" },
     ],
-    github: "https://github.com/Yuvraj-Malik/Code-Vault",
+    github: "https://github.com/Yuvraj-Malik/Code-Vault-Final",
     live: "https://lead.pratham.codes",
   },
   {
