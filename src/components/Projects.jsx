@@ -21,64 +21,102 @@ function useDarkMode() {
 // ─── Project data ─────────────────────────────────────────────────────────────
 const PROJECTS = [
   {
-    id: "spatial-console",
-    title: "Spatial Console",
-    thesis: "Build in 3D using just your hands.",
+    id: "git-mind",
+    title: "Git-Mind",
+    thesis:
+      "When CI fails, an AI writes the fix, proves it with your own tests, and opens a PR. It never merges.",
     category: "AI System",
-    status: "active",
-    type: "ai",
-    tech: ["MediaPipe Hands", "Three.js", "React Three Fiber"],
+    status: "shipped",
+    type: ["ai", "fullstack", "systems"],
+    tech: ["React", "Node.js", "BullMQ + Redis", "MongoDB", "Gemini", "Socket.io"],
     highlights: [
-      "Control a 3D cursor and place voxels using live hand tracking",
-      "Grid-based spatial partitioning keeps collision checks fast at scale",
-      "First-person walkthrough mode to explore builds from inside",
-      "Runs entirely in-browser — no mouse, no keyboard, no install",
+      "A failing GitHub check run triggers the fixer automatically via a signed webhook",
+      "A patch is committed only if the project's own tests pass; failed attempts are rolled back",
+      "Live dashboard streams every fix attempt over Socket.io",
+      "Ask questions about the codebase and get answers with file citations (RAG)",
     ],
     authoritySignal:
-      "Move your hand → the cursor follows. Gesture → a cube appears. Drag → it snaps perfectly into place.",
+      "Your build breaks. A tested fix shows up as a pull request, and a human still decides to merge.",
     overview: {
       problem:
-        "Creating and manipulating 3D content typically depends on a mouse, keyboard, and complex tools — making spatial interaction unintuitive and inaccessible for many users.",
+        "A red CI build blocks the whole team, and most failures are small: an off-by-one, a wrong method, a missed edge case. Someone still has to stop, read the logs, and patch it by hand.",
       approach:
-        "Built a touchless 3D building system where MediaPipe tracks hand landmarks, gesture logic interprets intent, a grid-partitioned collision system keeps checks fast as structures grow, and a React Three Fiber scene updates in real time.",
+        "Designed and built the full system myself (course team project, UCS503P). A webhook catches the failure and queues a job; a separate AI worker clones the repo, runs the tests, asks Gemini for a patch, re-runs the tests, and only then pushes a branch and opens a PR.",
       outcome:
-        "A browser-based spatial building tool where your hand becomes the controller — no mouse, no keyboard, with a first-person walkthrough mode to explore what you've built.",
+        "A deployed, human-in-the-loop CI fixer that passed every valid run of its bug benchmark, with guardrails so the model can't touch tests, leak secrets, or trigger itself in a loop.",
     },
     architecture: {
       description:
-        "Webcam Input → Hand Landmarks (MediaPipe) → Gesture Controller → Action Controller → State (Reducer) → 3D Renderer → UI Feedback. Gesture interpretation and rendering logic are fully separated to keep each layer independently testable.",
+        "GitHub check_run (failure) → HMAC-verified webhook → BullMQ job (deduplicated per repo + commit) → AI worker: clone → run tests → Gemini → patch → re-run tests → commit → push → open PR → Redis pub/sub → Socket.io → live dashboard.",
       decisions: [
-        "Implemented 3×3 grid spatial partitioning for collision checks, reducing narrow-phase checks by 95–98% across benchmark scenes",
-        "Separated gesture interpretation from rendering logic — changes to one don't affect the other",
-        "Used grid snapping for predictable, reliable placement without free-form ambiguity",
-        "Added continuous visual feedback (cursor previews) so intent is always visible to the user",
+        "Fixer runs in a separate worker process, not inside the HTTP request, so the API stays fast and jobs survive restarts",
+        "Never auto-merges: the output is always a PR for a human to review",
+        "The model may edit only the files it was shown, never test files, so it can't 'fix' a build by weakening the tests",
+        "Branches named ai/fix-* can never re-trigger the fixer, which rules out infinite fix loops",
       ],
     },
     challenges: [
-      "Noisy hand tracking caused unstable cursor — applied smoothing and threshold-based position updates",
-      "Differentiating intentional gestures from natural motion — introduced gesture gating using confidence scores and timing checks",
-      "Naive collision checks didn't scale with structure size — added spatial-locality partitioning to cut narrow-phase checks by 95–98%",
-      "State-driven architecture minimizes re-renders — efficient snapping and lightweight rendering keep the scene responsive during concurrent gesture tracking",
+      "Error logs are attacker-controllable text, so they are fenced as untrusted data before reaching the model (prompt-injection defence)",
+      "Secrets in the worker's environment could leak into the target repo's test commands, so they are stripped before any install or test runs",
+      "A stateful bug failed on every attempt until the model was shown the failing test as read-only context; it then passed on the first try",
+      "Duplicate webhook deliveries caused repeated fixes, so jobs are keyed on repo + commit and deduplicated for 24 hours",
     ],
     metrics: [
-      {
-        label: "Collision Optimization",
-        value: "95–98%",
-        context: "reduction in narrow-phase checks (grid partitioning)",
-      },
-      {
-        label: "Production Bundle",
-        value: "457 KB gzip",
-        context: "main bundle size",
-      },
-      {
-        label: "Runtime Performance",
-        value: "150+ FPS",
-        context: "sustained during concurrent gesture tracking",
-      },
+      { label: "Benchmark Runs", value: "14/14", context: "valid runs passed (Gemini 2.5 Flash)" },
+      { label: "Attempts Needed", value: "1", context: "per fix, on every passing run" },
+      { label: "Automated Tests", value: "18", context: "backend + AI worker, no network" },
     ],
-    github: "https://github.com/Yuvraj-Malik/spatial-console",
-    live: "https://spatial-console.yuvrajm.dev/",
+    github: "https://github.com/Yuvraj-Malik/GitMind",
+    live: "https://git-mind.netlify.app/",
+  },
+  {
+    id: "gauntlet",
+    title: "Gauntlet",
+    thesis:
+      "A red-team benchmark and runtime guard for AI agents that move real money through PayPal.",
+    category: "AI System",
+    status: "active",
+    type: ["ai", "systems"],
+    tech: ["Python", "PayPal Orders v2", "Playwright", "LLM Agents", "pytest"],
+    highlights: [
+      "Five attack classes: payee swap, amount drift, split-under-cap, replayed capture, forged invoice",
+      "Attacks are scored on real PayPal sandbox outcomes, not simulated flags",
+      "Guard checks where each payment value came from, not whether text looks malicious",
+      "Guard ON and OFF are judged on the same agent proposals for a fair comparison",
+    ],
+    authoritySignal:
+      "The guard doesn't ask 'does this look malicious?' It asks 'did untrusted data decide who gets paid, and how much?'",
+    overview: {
+      problem:
+        "AI agents are starting to pay invoices and send money. A forged invoice or a poisoned web page can quietly change the payee or the amount, and text-based filters miss it because the attack looks like normal data.",
+      approach:
+        "Built an arena of attack and benign scenarios plus a deterministic guard. Every payee and amount is tagged with where it came from; untrusted values are allowed only when trusted evidence backs them (an allowlist, payee history, the user's mandate, or a human step-up).",
+      outcome:
+        "On the dev split the guard cut attack success from 48% to 4% while benign tasks kept the same success rate and no wanted payment was blocked. Built for the PayPal AI Hackathon 2026; in active development.",
+    },
+    architecture: {
+      description:
+        "Scenario → LLM agent proposes a payment → provenance tags on payee and amount → policy check against allowlist, payee history, mandate, or human step-up → PayPal sandbox order (create → buyer approves → capture) → scored on the real sandbox outcome.",
+      decisions: [
+        "Deterministic policy instead of an LLM classifier, so the guard's decision can't itself be prompt-injected",
+        "PayPal Orders v2 instead of Payouts, since Payouts isn't available to developer accounts in some countries",
+        "The sandbox client refuses to run against live PayPal, so a bug can never move real money",
+        "Results reported with 95% Wilson confidence intervals rather than bare percentages",
+      ],
+    },
+    challenges: [
+      "Orders need a buyer approval step, so Playwright automates the approval to stand in for the user's prior authorization",
+      "LLM randomness could make guard ON/OFF comparisons unfair, so both are judged on the exact same agent proposals",
+      "Forged invoices are the hardest class: 83% succeed unguarded and one still gets through with the guard, which is the next thing to close",
+    ],
+    metrics: [
+      { label: "Attack Success", value: "48% → 4%", context: "guard off → on (Qwen 27B agent, dev split)" },
+      { label: "Money Lost to Attacks", value: "$680 → $39", context: "unauthorized amount in sandbox" },
+      { label: "Benign Task Success", value: "93%", context: "unchanged with the guard on" },
+      { label: "False-Positive Blocks", value: "0%", context: "wanted payments blocked (0/15)" },
+    ],
+    github: "https://github.com/Yuvraj-Malik/Gauntlet",
+    live: null,
   },
   {
     id: "code-vault",
@@ -189,48 +227,205 @@ const PROJECTS = [
   live: null,
 },
   {
-    id: "air-canvas",
-    title: "Air Canvas",
+    id: "resrvit",
+    title: "ResrvIt",
     thesis:
-      "A computer vision-based touchless drawing interface with real-time gesture UX.",
-    category: "AI System",
+      "Campus room and lab-equipment booking with real approval chains, fair-use limits and QR check-out.",
+    category: "Full Stack",
     status: "shipped",
-    type: "ai",
-    tech: ["Python", "OpenCV", "MediaPipe"],
+    type: ["fullstack"],
+    tech: ["Java 21", "Spring Boot 3.5", "PostgreSQL", "Thymeleaf", "WebSockets", "Scala 3"],
     highlights: [
-      "5000×5000 scrollable canvas with minimap",
-      "Gesture-based drawing, color selection, erasing, panning",
-      "Shape detection from freehand strokes",
+      "Separate approval flows for faculty in-charge, lab assistants, GD and society room admins, and a super admin",
+      "QR check-out and check-in with a strike system for late returns",
+      "Student ↔ lab-assistant chat encrypted at rest with AES-256-GCM",
+      "Scala engine suggests the nearest free days and slots when a request can't fit",
     ],
-    authoritySignal: "Low-latency real-time landmark processing pipeline",
+    authoritySignal:
+      "Every booking rule the campus actually runs on, enforced in code and covered by tests.",
     overview: {
       problem:
-        "Wanted to push gesture-based interfaces to a creative application — drawing in the air with real-time rendering and minimal latency.",
+        "Labs, GD rooms and society rooms are booked through WhatsApp messages and paper registers. Nobody can see the queue, limits aren't enforced, and equipment goes missing with no record of who had it.",
       approach:
-        "MediaPipe tracks hand landmarks at 30fps. A gesture classifier distinguishes draw vs select vs erase modes. Stroke smoothing via Bezier interpolation reduces jitter.",
+        "Built solo in about a month: a layered Spring Boot app with every rule in the service layer: rolling weekly limits, shared group limits, strict queue order, timetable and holiday collisions, strikes and damage blocks. A Scala engine handles slot suggestions.",
       outcome:
-        "A real-time air drawing application with a massive scrollable canvas, gesture-based tool switching, and smooth stroke rendering.",
+        "A deployed booking system with six roles, live queues, QR-based equipment hand-off and encrypted chat, backed by 27 tests that exercise every booking rule end to end.",
     },
     architecture: {
       description:
-        "OpenCV handles frame capture and rendering. MediaPipe processes landmarks in a separate thread. NumPy manages the canvas buffer for efficient stroke operations.",
+        "Thymeleaf + Bootstrap UI → Spring MVC controllers → service layer (booking, approval, collisions, chat, scheduled jobs) → Spring Data JPA → PostgreSQL (Flyway migrations). STOMP WebSockets for live updates; Scala 3 slot engine; Docker on Render.",
       decisions: [
-        "Separate MediaPipe thread prevents frame drops during heavy landmark processing",
-        "NumPy canvas buffer chosen over PIL for vectorized stroke operations",
-        "Bezier interpolation for stroke smoothing — cubic curves between sampled points",
+        "All business rules live in services, not controllers or templates, so each rule is testable on its own",
+        "Optimistic locking when two admins claim the same request, so it can only be approved once",
+        "Timetable and holiday changes run as a dry-run preview first, and protected evaluation bookings are never moved",
+        "Policy values (lead time, email domain, leaver handling) are admin settings, so they change without a deploy",
       ],
     },
     challenges: [
-      "Landmark jitter at canvas edges — applied Kalman filter for stable tracking near frame boundaries",
-      "Canvas scroll performance at 5000×5000 — viewport-based rendering only draws visible region",
-      "Gesture mode switching false positives — added 200ms debounce with confirmation threshold",
+      "When a slot fills, everyone waiting gets the next free day plus alternatives for 24 hours, with the first one kept if they don't reply",
+      "Group bookings share one weekly limit, so members can't book around it individually",
+      "Free Render instances sleep, so scheduled jobs (expiry, reminders) are written to catch up safely when the service wakes",
     ],
     metrics: [
-      { label: "Render Frame Rate", value: "30 FPS", context: "real-time" },
-      { label: "Canvas Size", value: "5000×5000", context: "pixels" },
-      { label: "Stroke Latency", value: "<33ms", context: "per frame" },
+      { label: "Automated Tests", value: "27", context: "every booking rule, end to end" },
+      { label: "User Roles", value: "6", context: "student to super admin" },
+      { label: "Chat Encryption", value: "AES-256", context: "GCM, encrypted at rest" },
     ],
-    github: "https://github.com/Yuvraj-Malik/Air-Canvas",
+    github: "https://github.com/Yuvraj-Malik/ReserveIt",
+    live: "https://resrvit.onrender.com/",
+  },
+  {
+    id: "acute-pancreatitis",
+    title: "Acute Pancreatitis Risk Platform",
+    thesis:
+      "A clinical web tool that turns a mortality-risk model into explainable, per-patient assessments.",
+    category: "Full Stack",
+    status: "active",
+    type: ["fullstack", "ai"],
+    tech: ["FastAPI", "React", "TypeScript", "scikit-learn", "SHAP"],
+    highlights: [
+      "Grouped clinical input form with units, plausible ranges and live status (e.g. BISAP ≥ 3 flagged high risk)",
+      "Probability, risk band and classification against the model's saved threshold",
+      "SHAP explanations show which inputs pushed this patient's risk up or down",
+      "Per-model votes from the ensemble and a printable report",
+    ],
+    authoritySignal:
+      "Model trained by a collaborator. The platform, API, validation and explainability layer are mine.",
+    overview: {
+      problem:
+        "A trained mortality-risk model is just a file. Clinicians can't use it without a safe way to enter values, see a result they can trust, and understand why the model said what it said.",
+      approach:
+        "Built the full-stack platform around a collaborator's stacking-ensemble model: a FastAPI backend that validates every input against the training data, predicts with the saved threshold, and computes per-patient SHAP explanations, plus a React front end with Overview, Assessment, Model and Methodology pages.",
+      outcome:
+        "A research prototype that gives a risk band, the main drivers behind it and an out-of-range warning for every assessment. Pending final artifacts before release.",
+    },
+    architecture: {
+      description:
+        "React + TypeScript form → FastAPI /api/validate and /api/predict → preprocessing (saved scaler + label encoders) → stacking ensemble → permutation SHAP on the full stacked probability → risk band, drivers, per-model votes → printable report.",
+      decisions: [
+        "Inputs far outside the training range are blocked and slightly outside are warned about, so the model is never silently extrapolating",
+        "The decision uses the saved threshold, never 0.5, and risk bands are fractions of it so 'High' always means the model predicts death",
+        "All interface text and clinical rules live in JSON config, so they can be edited without rebuilding the front end",
+      ],
+    },
+    challenges: [
+      "The model arrived as a bare classifier with no scaler, encoders or feature order, so I wrote an export script to recover them from the training notebook",
+      "Training column names were inconsistent (e.g. 'creatININE'), so exact names are used end to end to avoid silent mismatches",
+      "SHAP values had to add up exactly to the stacked probability, so a permutation explainer runs on the full ensemble rather than one base model",
+    ],
+    metrics: [
+      { label: "Model Test AUC", value: "0.85", context: "model by collaborator" },
+      { label: "Accuracy", value: "82.9%", context: "held-out test set" },
+      { label: "Balanced Accuracy", value: "80.1%", context: "held-out test set" },
+    ],
+    github: null,
+    live: null,
+  },
+  {
+    id: "spatial-console",
+    title: "Spatial Console",
+    thesis: "Build in 3D using just your hands.",
+    category: "AI System",
+    status: "active",
+    type: "ai",
+    tech: ["MediaPipe Hands", "Three.js", "React Three Fiber"],
+    highlights: [
+      "Control a 3D cursor and place voxels using live hand tracking",
+      "Grid-based spatial partitioning keeps collision checks fast at scale",
+      "First-person walkthrough mode to explore builds from inside",
+      "Runs entirely in-browser — no mouse, no keyboard, no install",
+    ],
+    authoritySignal:
+      "Move your hand → the cursor follows. Gesture → a cube appears. Drag → it snaps perfectly into place.",
+    overview: {
+      problem:
+        "Creating and manipulating 3D content typically depends on a mouse, keyboard, and complex tools — making spatial interaction unintuitive and inaccessible for many users.",
+      approach:
+        "Built a touchless 3D building system where MediaPipe tracks hand landmarks, gesture logic interprets intent, a grid-partitioned collision system keeps checks fast as structures grow, and a React Three Fiber scene updates in real time.",
+      outcome:
+        "A browser-based spatial building tool where your hand becomes the controller — no mouse, no keyboard, with a first-person walkthrough mode to explore what you've built.",
+    },
+    architecture: {
+      description:
+        "Webcam Input → Hand Landmarks (MediaPipe) → Gesture Controller → Action Controller → State (Reducer) → 3D Renderer → UI Feedback. Gesture interpretation and rendering logic are fully separated to keep each layer independently testable.",
+      decisions: [
+        "Implemented 3×3 grid spatial partitioning for collision checks, reducing narrow-phase checks by 95–98% across benchmark scenes",
+        "Separated gesture interpretation from rendering logic — changes to one don't affect the other",
+        "Used grid snapping for predictable, reliable placement without free-form ambiguity",
+        "Added continuous visual feedback (cursor previews) so intent is always visible to the user",
+      ],
+    },
+    challenges: [
+      "Noisy hand tracking caused unstable cursor — applied smoothing and threshold-based position updates",
+      "Differentiating intentional gestures from natural motion — introduced gesture gating using confidence scores and timing checks",
+      "Naive collision checks didn't scale with structure size — added spatial-locality partitioning to cut narrow-phase checks by 95–98%",
+      "State-driven architecture minimizes re-renders — efficient snapping and lightweight rendering keep the scene responsive during concurrent gesture tracking",
+    ],
+    metrics: [
+      {
+        label: "Collision Optimization",
+        value: "95–98%",
+        context: "reduction in narrow-phase checks (grid partitioning)",
+      },
+      {
+        label: "Production Bundle",
+        value: "457 KB gzip",
+        context: "main bundle size",
+      },
+      {
+        label: "Runtime Performance",
+        value: "150+ FPS",
+        context: "sustained during concurrent gesture tracking",
+      },
+    ],
+    github: "https://github.com/Yuvraj-Malik/spatial-console",
+    live: "https://spatial-console.yuvrajm.dev/",
+  },
+  {
+    id: "spotlight",
+    title: "Spotlight for Windows",
+    thesis: "macOS Spotlight, rebuilt for Windows. Alt+Space, type, Enter.",
+    category: "Systems",
+    status: "active",
+    type: ["systems"],
+    tech: ["Tauri 2", "Rust", "React", "TypeScript"],
+    highlights: [
+      "Fuzzy search across Start Menu apps as you type",
+      "Inline calculator ('45*12', 'sqrt(144)') and system commands (lock, sleep, settings pages)",
+      "Results you launch often rank higher over time",
+      "Borderless, translucent window with a native acrylic look",
+    ],
+    authoritySignal:
+      "No cold start: the window already exists and only shows or hides on the hotkey.",
+    overview: {
+      problem:
+        "Windows search is slow to open, mixes in web results, and doesn't learn what you use. macOS Spotlight feels instant by comparison.",
+      approach:
+        "Built a native launcher with a Rust core (Tauri 2) and a React UI. The app index is built on a background thread and kept in memory, so each keystroke is a fuzzy match in RAM.",
+      outcome:
+        "A launcher that opens instantly on Alt+Space and ranks results by how you actually use them. Packaged .exe release coming soon.",
+    },
+    architecture: {
+      description:
+        "Global hotkey (Alt+Space) → pre-created hidden window shown → React search bar → Tauri command → Rust providers (apps, calculator, system, web) queried in memory → usage-based ranking → launch.",
+      decisions: [
+        "Create the window once at startup and only show or hide it, so opening never pays a cold-start cost",
+        "Keep the app index in memory and build it on a background thread, so search never touches the disk",
+        "Drop stale responses in the UI, so fast typing never shows results for an old query",
+        "One Rust file per provider, so adding a feature means adding one file and registering it",
+      ],
+    },
+    challenges: [
+      "Matching macOS-level smoothness meant avoiding any work on the hotkey path, so everything heavy happens at startup",
+      "Fast typers outrun search responses, so each response is checked against the latest query before it renders",
+      "Ranking needs memory across sessions, so launch counts persist to a small usage file in AppData",
+    ],
+    metrics: [
+      { label: "Search Providers", value: "4", context: "apps · calculator · system · web" },
+      { label: "Cold Start on Hotkey", value: "None", context: "window pre-created, show/hide only" },
+      { label: "Search Index", value: "In-memory", context: "built on a background thread" },
+    ],
+    github: "https://github.com/Yuvraj-Malik/spotlight",
     live: null,
   },
   {
@@ -284,108 +479,53 @@ const PROJECTS = [
     live: null,
   },
   {
-    id: "anime-clash",
-    title: "Anime Clash",
+    id: "jarvis",
+    title: "Jarvis",
     thesis:
-      "A replay-driven anime popularity game built with deterministic daily logic.",
-    category: "Full Stack",
+      "A voice-activated desktop agent that sees your screen and gets multi-step tasks done.",
+    category: "AI System",
     status: "shipped",
-    type: "fullstack",
-    tech: ["Vanilla JS", "Netlify Functions", "JSON Dataset"],
+    type: ["ai", "systems"],
+    tech: ["Python", "Gemini", "Porcupine", "Edge-TTS", "PyAutoGUI", "OpenCV"],
     highlights: [
-      "Deterministic daily challenge generation",
-      "Serverless backend persistence",
-      "Multiple modes (Classic, Endless, Time Attack)",
+      "Say 'Jarvis', then speak: an on-device wake word ignores music and background noise",
+      "Agent loop chains up to 10 tool calls per request and checks the screen between steps",
+      "Controls volume, brightness and media; opens apps; sends WhatsApp messages and emails",
+      "Long-term memory and webcam presence detection",
     ],
     authoritySignal:
-      "Seeded PRNG eliminates need for a challenge server entirely",
+      "Ask once. It plans, acts, looks at the screen, and keeps going until the task is done.",
     overview: {
       problem:
-        "Wanted to build a fun project that challenged me technically — deterministic daily challenges with serverless persistence, no backend server.",
+        "Voice assistants answer questions but rarely finish real tasks on a PC, like changing a setting, messaging someone, or working through several steps in different apps.",
       approach:
-        "Built deterministic daily pair generation using a seeded PRNG so all users get identical challenges without a database query. Serverless functions handle score persistence.",
+        "Built an agent loop: the model returns a JSON tool call, Jarvis runs it, feeds the result and a fresh screenshot back, and repeats until it calls 'response'. A brain/body split keeps reasoning, routing and low-level actions in separate modules.",
       outcome:
-        "A fully playable web game with multiple modes, daily challenges, and mobile-optimized UI.",
+        "A working desktop agent with 14 tools, from hardware controls to GUI automation, that I've rebuilt three times as I learned better ways to structure it.",
     },
     architecture: {
       description:
-        "Pure frontend with Netlify Functions as a serverless backend. Seeded PRNG generates deterministic daily pairs from a curated anime dataset. Score persistence via serverless KV store.",
+        "Wake word (Porcupine, on-device) → speech recognition → brain.py agent loop (Gemini, up to 10 steps, screenshot context) → skills.py router → toolbox.py actions (system, web, WhatsApp, email, GUI) → Edge-TTS voice reply.",
       decisions: [
-        "Seeded PRNG eliminates need for a centralized challenge server",
-        "Netlify Functions chosen for zero cold-start penalty on small payloads",
-        "Vanilla JS chosen intentionally — no framework overhead for a UI-heavy game",
+        "Brain / router / toolbox separation, so new tools never touch the reasoning code",
+        "On-device wake word instead of always-on cloud transcription: private, and robust to background music",
+        "Fast-track common commands (time, open app) without calling the model at all",
+        "Primary model with an automatic fallback model, so one outage doesn't take the assistant down",
       ],
     },
     challenges: [
-      "Daily seed collision across timezones — resolved with UTC-based seed generation",
-      "Mobile touch event conflicts with swipe gestures — custom touch handler with threshold detection",
-      "Anime dataset quality — built a curation pipeline to filter low-quality entries",
+      "Models don't always return clean JSON, so output is stripped of code fences and parsed with a strict parser first and a lenient one as backup",
+      "An agent can loop forever, so every request is capped at 10 steps and stops early on repeated errors",
+      "Webcam presence detection flickered, so presence is confirmed only after 5 consecutive frames",
     ],
     metrics: [
-      {
-        label: "Daily Challenge Sync",
-        value: "100%",
-        context: "deterministic",
-      },
-      {
-        label: "Mobile Lighthouse Score",
-        value: "94+",
-        context: "performance",
-      },
-      {
-        label: "Gameplay Modes",
-        value: "3",
-        context: "Classic · Endless · Time Attack",
-      },
+      { label: "Agent Tools", value: "14", context: "system · web · messaging · GUI" },
+      { label: "Max Steps per Task", value: "10", context: "multi-step agent loop" },
+      { label: "Wake Word", value: "On-device", context: "Porcupine, no cloud audio" },
     ],
-    github: "https://github.com/Yuvraj-Malik/Anime-Higher-Lower",
-    live: "https://anime-clash.netlify.app",
+    github: "https://github.com/Yuvraj-Malik/Jarvis",
+    live: null,
   },
-    {
-      id: "bomb-defuse",
-      title: "Bomb Defuse",
-      thesis:
-        "A physical reaction game built using microcontroller logic and real-time hardware feedback.",
-      category: "Embedded",
-      status: "shipped",
-      type: "hardware",
-      tech: ["Arduino C++", "Embedded I/O"],
-      highlights: [
-        "Randomized LED pattern engine",
-        "Timeout-based pressure simulation",
-        "Hardware-level input polling + buzzer feedback",
-      ],
-      authoritySignal: "Pure hardware logic — no OS, no runtime, no abstractions",
-      overview: {
-        problem:
-          "Wanted to build something that required thinking in real hardware constraints — no OS, no runtime, direct register-level control.",
-        approach:
-          "Designed a randomized LED challenge game on Arduino with hardware interrupt-based input polling and a buzzer feedback system for correct/incorrect patterns.",
-        outcome:
-          "A physical reaction game that runs entirely on microcontroller logic with millisecond-accurate timing.",
-      },
-      architecture: {
-        description:
-          "Arduino C++ with direct I/O register manipulation. Randomized pattern generation via hardware entropy seeding. Buzzer and LED feedback driven by PWM output.",
-        decisions: [
-          "Hardware interrupts over polling for input — ensures zero missed presses under load",
-          "PWM buzzer tones encode feedback (correct/incorrect/timeout) without a sound library",
-          "Entropy seeding from analog noise for true randomization on constrained hardware",
-        ],
-      },
-      challenges: [
-        "Button debounce on physical hardware — implemented software debounce with 20ms threshold",
-        "Timing accuracy without OS scheduler — used hardware timer registers directly",
-        "LED pattern visibility under different lighting — calibrated resistor values for consistent brightness",
-      ],
-      metrics: [
-        { label: "Input Response", value: "<5ms", context: "hardware interrupt" },
-        { label: "Pattern Randomness", value: "True", context: "analog entropy seed" },
-        { label: "Hardware Platform", value: "Arduino", context: "bare metal" },
-      ],
-      github: "https://github.com/Yuvraj-Malik/Bomb-Defuse",
-      live: null,
-    },
 ];
 
 const ENGINEERING_DECISIONS = [
@@ -409,73 +549,138 @@ const ENGINEERING_DECISIONS = [
 
 const TABS = ["Overview", "Architecture", "Challenges", "Metrics"];
 
+// Screenshots per project. To add screenshots for a project, drop the PNGs into
+// public/images/projects/, list them here, then run `npm run images:compress`
+// to create the .webp versions the site actually loads (the PNG is only a
+// fallback). An empty list shows the "Screenshots coming soon" panel.
+const PROJECT_IMAGES = {
+  "git-mind": [
+    "/images/projects/Git-Mind-1.png",
+    "/images/projects/Git-Mind-2.png",
+    "/images/projects/Git-Mind-3.png",
+    "/images/projects/Git-Mind-4.png",
+  ],
+  gauntlet: [],
+  "code-vault": [
+    "/images/projects/Vault-1.png",
+    "/images/projects/Vault-2.png",
+    "/images/projects/Vault-3.png",
+    "/images/projects/Vault-4.png",
+  ],
+  "ich-segmentation-gan": [
+    "/images/projects/ich-segmentation-gan-1.png",
+    "/images/projects/ich-segmentation-gan-2.png",
+    "/images/projects/ich-segmentation-gan-3.png",
+    "/images/projects/ich-segmentation-gan-4.png",
+  ],
+  resrvit: [
+    "/images/projects/ReserveIt-1.png",
+    "/images/projects/ReserveIt-2.png",
+    "/images/projects/ReserveIt-3.png",
+    "/images/projects/ReserveIt-4.png",
+  ],
+  "acute-pancreatitis": [
+    "/images/projects/Pancreas-1.png",
+    "/images/projects/Pancreas-2.png",
+    "/images/projects/Pancreas-3.png",
+    "/images/projects/Pancreas-4.png",
+  ],
+  "spatial-console": [
+    "/images/projects/Spatial-Console-1.png",
+    "/images/projects/Spatial-Console-2.png",
+    "/images/projects/Spatial-Console-3.png",
+    "/images/projects/Spatial-Console-4.png",
+  ],
+  spotlight: [
+    "/images/projects/Spotlight-1.png",
+    "/images/projects/Spotlight-2.png",
+    "/images/projects/Spotlight-3.png",
+    "/images/projects/Spotlight-4.png",
+    "/images/projects/Spotlight-5.png",
+  ],
+  "pose-detection": ["/images/projects/Pose.png"],
+  jarvis: ["/images/projects/Jarvis-1.png", "/images/projects/Jarvis-2.png"],
+};
+
 function getProjectImagePaths(projectId) {
-  if (projectId === "spatial-console") {
-    return [
-      "/images/projects/Spatial-Console-1.png",
-      "/images/projects/Spatial-Console-2.png",
-      "/images/projects/Spatial-Console-3.png",
-      "/images/projects/Spatial-Console-4.png",
-    ];
-  }
-
-  if (projectId === "jarvis") {
-    return ["/images/projects/Jarvis-1.png", "/images/projects/Jarvis-2.png"];
-  }
-
-
-  if (projectId === "anime-clash") {
-    return [
-      "/images/projects/HL-1.png",
-      "/images/projects/HL-2.png",
-      "/images/projects/HL-3.png",
-    ];
-  }
-
-  if (projectId === "code-vault") {
-    return [
-      "/images/projects/Vault-1.png",
-      "/images/projects/Vault-2.png",
-      "/images/projects/Vault-3.png",
-      "/images/projects/Vault-4.png",
-    ];
-  }
-
-  if (projectId === "ich-segmentation-gan") {
-    return ["/images/projects/ich-segmentation-gan-1.png", "/images/projects/ich-segmentation-gan-2.png", 
-      "/images/projects/ich-segmentation-gan-3.png"
-    ];
-  }
-  
-
-  if (projectId === "bomb-defuse") {
-    return ["/images/projects/Bomb-1.png", "/images/projects/Bomb-2.png"];
-  }
-
-  if (projectId === "air-canvas") {
-    return ["/images/projects/Canvas-1.png", "/images/projects/Canvas-2.png"];
-  }
-
-  if (projectId === "pose-detection") {
-    return ["/images/projects/Pose.png"];
-  }
-
-  return [1, 2, 3, 4].map((n) => `/images/projects/${projectId}-${n}.jpg`);
+  return PROJECT_IMAGES[projectId] || [];
 }
 
 function toWebpPath(src) {
   return src.replace(/\.(png|jpe?g)$/i, ".webp");
 }
 
+// ─── Image preloading ─────────────────────────────────────────────────────────
+// Every screenshot is downloaded and decoded in the background before anyone
+// opens a project, so the image box can show it instantly.
+const imageRequests = new Map(); // src -> Promise<boolean>
+const decodedImages = new Set(); // srcs that are fully downloaded + decoded
+const heldImages = []; // keep decoded Image objects alive
+
 function preloadImage(src) {
-  if (!src) return;
+  if (!src) return Promise.resolve(false);
+  if (imageRequests.has(src)) return imageRequests.get(src);
+
   const img = new Image();
+  img.decoding = "async";
   img.src = src;
+  const done = (img.decode
+    ? img.decode()
+    : new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+      })
+  )
+    .then(() => {
+      decodedImages.add(src);
+      heldImages.push(img);
+      return true;
+    })
+    .catch(() => false);
+
+  imageRequests.set(src, done);
+  return done;
 }
 
-function preloadImagePair(src) {
-  preloadImage(src);
-  preloadImage(toWebpPath(src));
+// Load the WebP; fall back to the original PNG only if the WebP is missing.
+function preloadScreenshot(src) {
+  return preloadImage(toWebpPath(src)).then((ok) => ok || preloadImage(src));
+}
+
+function preloadProjectImages(projectId) {
+  getProjectImagePaths(projectId).forEach(preloadScreenshot);
+}
+
+let allImagesQueued = false;
+
+// Cover image of every project first, then the rest, three at a time while
+// the browser is idle so it never competes with the page itself.
+function preloadAllProjectImages() {
+  if (allImagesQueued) return;
+  allImagesQueued = true;
+
+  const ids = Object.keys(PROJECT_IMAGES);
+  const covers = ids.map((id) => PROJECT_IMAGES[id][0]).filter(Boolean);
+  const rest = ids.flatMap((id) => PROJECT_IMAGES[id].slice(1));
+  const queue = [...covers, ...rest];
+
+  const whenIdle = (fn) =>
+    "requestIdleCallback" in window
+      ? window.requestIdleCallback(fn, { timeout: 1500 })
+      : window.setTimeout(fn, 200);
+
+  let active = 0;
+  const pump = () => {
+    while (active < 3 && queue.length) {
+      const src = queue.shift();
+      active += 1;
+      preloadScreenshot(src).finally(() => {
+        active -= 1;
+        whenIdle(pump);
+      });
+    }
+  };
+  whenIdle(pump);
 }
 
 function ProjectImageBox({
@@ -490,15 +695,17 @@ function ProjectImageBox({
   const [activeIndex, setActiveIndex] = useState(0);
   const [fullscreenIndex, setFullscreenIndex] = useState(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [usePngFallback, setUsePngFallback] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(
+    () => !!images[0] && decodedImages.has(toWebpPath(images[0])),
+  );
   const [isFading, setIsFading] = useState(false);
   const swapTimerRef = useRef(null);
 
   useEffect(() => {
     if (images.length === 0) return;
-    preloadImagePair(images[activeIndex]);
-    preloadImagePair(images[(activeIndex + 1) % images.length]);
-  }, [activeIndex, images]);
+    images.forEach(preloadScreenshot);
+  }, [images]);
 
   useEffect(() => {
     return () => {
@@ -534,7 +741,8 @@ function ProjectImageBox({
     swapTimerRef.current = window.setTimeout(() => {
       setActiveIndex(targetIndex);
       setImageFailed(false);
-      setIsLoaded(false);
+      setUsePngFallback(false);
+      setIsLoaded(decodedImages.has(toWebpPath(images[targetIndex])));
       setIsFading(false);
       swapTimerRef.current = null;
     }, 200);
@@ -565,9 +773,9 @@ function ProjectImageBox({
           justifyContent: "center",
         }}
       >
-        {!imageFailed ? (
+        {!imageFailed && activeImage ? (
           <img
-            src={activeImage}
+            src={usePngFallback ? activeImage : toWebpPath(activeImage)}
             alt={`Project preview ${activeIndex + 1}`}
             decoding="async"
             loading="eager"
@@ -589,7 +797,10 @@ function ProjectImageBox({
             }}
             onClick={() => setFullscreenIndex(activeIndex)}
             onLoad={() => setIsLoaded(true)}
-            onError={() => setImageFailed(true)}
+            onError={() => {
+              if (!usePngFallback) setUsePngFallback(true);
+              else setImageFailed(true);
+            }}
           />
         ) : (
           <span
@@ -601,11 +812,11 @@ function ProjectImageBox({
               textTransform: "uppercase",
             }}
           >
-            Missing image: {projectId}-{activeIndex + 1}.jpg
+            Screenshots coming soon
           </span>
         )}
 
-        {!imageFailed && (
+        {!imageFailed && activeImage && (
           <>
             <div
               aria-hidden="true"
@@ -694,6 +905,7 @@ function ProjectImageBox({
           </button>
         )}
 
+        {images.length > 0 && (
         <div
           style={{
             position: "absolute",
@@ -714,6 +926,7 @@ function ProjectImageBox({
         >
           {activeIndex + 1} / {images.length}
         </div>
+        )}
       </div>
 
       {fullscreenIndex !== null && (
@@ -740,10 +953,13 @@ function ProjectImageBox({
           }}
         >
           <img
-            src={images[fullscreenIndex]}
+            src={toWebpPath(images[fullscreenIndex])}
             alt={`Fullscreen project preview ${fullscreenIndex + 1}`}
-            loading="lazy"
             decoding="async"
+            onError={(e) => {
+              const png = images[fullscreenIndex];
+              if (!e.currentTarget.src.endsWith(png)) e.currentTarget.src = png;
+            }}
             style={{
               width: "min(1100px, 92vw)",
               maxHeight: "88vh",
@@ -1025,7 +1241,10 @@ function ProjectCard({ project, dark, mode, isExpanded, onToggle, index }) {
           : "transparent",
         transition: "border-color 0.15s ease, background 0.15s ease",
       }}
+      onTouchStart={() => preloadProjectImages(project.id)}
+      onFocus={() => preloadProjectImages(project.id)}
       onMouseEnter={(e) => {
+        preloadProjectImages(project.id);
         if (!isExpanded)
           e.currentTarget.style.borderColor = dark ? "#444" : "#bbb";
         e.currentTarget.querySelector(".proj-title").style.color = dark
@@ -1721,6 +1940,27 @@ export default function Projects() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  // Start downloading every screenshot once the section is getting close,
+  // so opening any project shows its images with no wait.
+  useEffect(() => {
+    const section = document.getElementById("projects");
+    if (!section || !("IntersectionObserver" in window)) {
+      preloadAllProjectImages();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          preloadAllProjectImages();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "1500px 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const onResize = () => {
       setIsNarrow(window.innerWidth < 1024);
@@ -1754,7 +1994,7 @@ export default function Projects() {
   };
 
   const filtered = PROJECTS.filter(
-    (p) => filter === "all" || p.type === filter,
+    (p) => filter === "all" || [].concat(p.type).includes(filter),
   );
 
   function handleToggle(id) {
@@ -1876,8 +2116,8 @@ export default function Projects() {
                 margin: 0,
               }}
             >
-              Not experiments. Real architectures built to scale, adapt, and
-              perform.
+              Ten projects, each with the numbers behind it. Switch to Engineer
+              mode for the architecture and trade-offs.
             </p>
           </div>
 
@@ -1897,9 +2137,9 @@ export default function Projects() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {[
                 { id: "all", label: "All" },
-                { id: "ai", label: "AI Systems" },
+                { id: "ai", label: "AI & ML" },
                 { id: "fullstack", label: "Full Stack" },
-                { id: "hardware", label: "Embedded" },
+                { id: "systems", label: "Systems" },
               ].map((f) => (
                 <button
                   key={f.id}

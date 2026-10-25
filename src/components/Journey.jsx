@@ -62,7 +62,7 @@ const TIMELINE = [
   },
   {
     year: "2025",
-    title: "Bomb Difuse",
+    title: "Bomb Defuse",
     type: "project",
     tip: "Arduino reaction game with LED + buzzer",
     stack: "Arduino C++ · Embedded I/O",

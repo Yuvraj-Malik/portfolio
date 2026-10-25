@@ -7,15 +7,15 @@ const BOOT_LINES = [
   { text: null, cls: "gap", delay: 1200 },
 
   { text: "$ ls projects/", cls: "dim", delay: 1400 },
-  { text: "pdf-to-3d/        jarvis-ai/", cls: "", delay: 1850 },
-  { text: "gesture-arch/     event-mgr/", cls: "", delay: 1950 },
+  { text: "git-mind/         gauntlet/", cls: "", delay: 1850 },
+  { text: "resrvit/          spotlight/", cls: "", delay: 1950 },
 
   { text: null, cls: "gap", delay: 2200 },
 
   { text: "$ ./status.sh", cls: "dim", delay: 2400 },
-  { text: "[OK] jarvis       initialized", cls: "green", delay: 2800 },
-  { text: "[BUILDING] pdf-to-3d", cls: "green", delay: 3050 },
-  { text: "[ITERATING] gesture-arch", cls: "green", delay: 3300 },
+  { text: "[OK] git-mind     14/14 fixes", cls: "green", delay: 2800 },
+  { text: "[BUILDING] gauntlet", cls: "green", delay: 3050 },
+  { text: "[ITERATING] spotlight", cls: "green", delay: 3300 },
   { text: "~ boundaries breaking", cls: "green", delay: 3400 },
 
   { text: null, cls: "gap", delay: 3600 },

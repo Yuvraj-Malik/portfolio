@@ -72,10 +72,10 @@ const NAV_LINKS = [
 ];
 
 const PROJECTS = [
-  { label: "Spatial Console", id: "spatial-console" },
-  { label: "Jarvis", id: "jarvis" },
+  { label: "Git-Mind", id: "git-mind" },
+  { label: "Gauntlet", id: "gauntlet" },
   { label: "Code Vault", id: "code-vault" },
-  { label: "Air Canvas", id: "air-canvas" },
+  { label: "Spatial Console", id: "spatial-console" },
 ];
 
 function openProject(id) {
