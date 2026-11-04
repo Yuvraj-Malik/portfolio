@@ -35,12 +35,12 @@ const PORTFOLIO = {
     leetcode: "https://leetcode.com/u/Yuvraj-Malik/",
   },
   skills: {
-    languages: ["Python", "JavaScript", "Dart", "C++"],
+    languages: ["Python", "JavaScript", "TypeScript", "Java", "C++", "Rust", "Dart"],
     frontend:  ["React", "Next.js", "Tailwind CSS", "Three.js"],
-    backend:   ["Node.js", "FastAPI", "Django", "REST APIs"],
-    ai_ml:     ["OpenCV", "MediaPipe", "TensorFlow", "MoveNet", "PyTorch", "LLM APIs"],
+    backend:   ["Node.js", "FastAPI", "Spring Boot", "Django", "REST APIs"],
+    ai_ml:     ["PyTorch", "TensorFlow", "OpenCV", "MediaPipe", "MoveNet", "scikit-learn", "LLM agents"],
     mobile:    ["Flutter"],
-    tools:     ["Git", "Docker", "Supabase", "Firebase", "MongoDB"],
+    tools:     ["Git", "Docker", "Redis", "BullMQ", "PostgreSQL", "MongoDB", "Playwright", "Firebase", "Supabase"],
     embedded:  ["Arduino C++", "Embedded I/O"],
   },
   projects: [
@@ -51,7 +51,7 @@ const PORTFOLIO = {
     { name: "ResrvIt",              tech: ["Java 21", "Spring Boot", "PostgreSQL", "Scala"], desc: "Campus room and lab-equipment booking with approval chains, QR check-out and encrypted chat." },
     { name: "Acute Pancreatitis Risk Platform", tech: ["FastAPI", "React", "SHAP"],       desc: "Clinical web tool with explainable per-patient mortality-risk assessments (model by a collaborator)." },
     { name: "Spatial Console",      tech: ["Three.js", "MediaPipe", "React Three Fiber"], desc: "Browser-based 3D spatial builder controlled entirely by hand gestures." },
-    { name: "Spotlight for Windows", tech: ["Tauri 2", "Rust", "React"],                  desc: "macOS-style Spotlight launcher for Windows: Alt+Space, type, Enter." },
+    { name: "Zelo",                 tech: ["Rust", "Tauri 2", "React", "Ollama"],         desc: "Spotlight for Windows with an on-device AI: apps, files, answers, music and reminders from Alt+Space." },
     { name: "AI Pose Detection",    tech: ["TensorFlow Lite", "MoveNet", "OpenCV"],       desc: "Real-time exercise form scoring using biomechanical state machines." },
     { name: "Jarvis",               tech: ["Python", "Gemini", "Edge-TTS"],               desc: "Voice-activated desktop agent that sees the screen and chains up to 10 tool calls per task." },
   ],
@@ -66,7 +66,7 @@ const PORTFOLIO = {
     "Engineered a multi-LLM fallback system with 99%+ uptime",
     "Hosted a 30-team competitive coding event with zero downtime",
     "Built a touchless drawing app with real-time gesture recognition",
-    "Designed biomechanical exercise scoring with ~90% accuracy",
+    "Designed biomechanical exercise scoring with ~89% accuracy",
   ],
   why_hire: "I don't just build features — I build systems that actually hold up in the real world. Most people optimize for demos; I optimize for execution under pressure. I've built gesture-controlled 3D interfaces, offline AI systems, and real-time platforms from scratch. I think in systems, move fast across the stack, and I ship things that feel a step ahead of what's expected.",
   what_makes_different: "Most developers think in features. I think in systems. Before I write code, I think about architecture, scale, and experience. What sets me apart is range — I can go from AI pipelines in Python to full-stack applications to hardware-level Arduino systems, all within the same project. That combination lets me build things most people wouldn't even attempt.",
@@ -297,7 +297,7 @@ function localAIResponse(q) {
 
   // -- AGE / DOB -------------------------------------------------------------
   if (t.match(/how old|\bage\b|\bborn\b|birthday|\bdob\b|birth date|year of birth|kitne saal|umar/))
-    return `Second-year Computer Engineering student at Thapar Institute, batch 2024–2028. Judge me by what I've shipped, not how old I am.`;
+    return `Third-year Computer Engineering student at Thapar Institute, batch 2024–2028. Judge me by what I've shipped, not how old I am.`;
 
   // -- LOOKS / APPEARANCE ---------------------------------------------------
   if (t.match(/handsome|good.?looking|cute|\bugly\b|\blooks\b|appearance|\bhot\b|attractive|pretty|\bface\b|\bheight\b|\btall\b|\bshort\b|weight|\bfat\b|\bthin\b|\bbody\b|sundar|kaisa dikhta/))
@@ -407,12 +407,12 @@ function localAIResponse(q) {
     return `ResrvIt — campus room and lab-equipment booking in Spring Boot: six roles, approval chains, QR check-out, AES-256 encrypted chat, 27 tests. Live at resrvit.onrender.com.`;
   if (t.match(/pancrea|clinical|medical|shap/))
     return `Acute Pancreatitis Risk Platform — FastAPI + React tool that turns a collaborator's mortality-risk model (AUC 0.85) into explainable per-patient assessments with SHAP.`;
-  if (t.match(/spotlight|launcher|tauri|rust/))
-    return `Spotlight for Windows — Alt+Space launcher in Tauri 2 + Rust. In-memory index, no cold start, usage-based ranking. .exe release coming soon.`;
+  if (t.match(/zelo|spotlight|launcher|tauri|rust/))
+    return `Zelo — macOS Spotlight for Windows with an on-device AI. Alt+Space to find apps and files in under a millisecond, ask questions, play music or set reminders in plain English. Rust + Tauri, Qwen 2.5 via Ollama, ~4 MB installer. Download at github.com/Yuvraj-Malik/zelo.`;
   if (t.match(/\bgan\b|pix2pix|hemorrhage|\bct\b/))
     return `ICH Segmentation GAN — custom Pix2Pix GAN that turns CT scans into hemorrhage masks. 0.72 Dice, 80% recall, tuned to never miss a bleed.`;
   if (t.match(/pose|exercise|fitness|workout/))
-    return `AI Pose Detection — real-time exercise form scoring with ~90% accuracy. TensorFlow Lite + MoveNet.`;
+    return `AI Pose Detection — real-time exercise form scoring with ~89% squat-depth accuracy. TensorFlow Lite + MoveNet.`;
   if (t.match(/arduino|hardware|embedded/))
     return `Hardware too — I built a bomb-defuse reaction game on bare-metal Arduino. No OS, no libraries, raw C++ and a buzzer.`;
 
@@ -1365,4 +1365,4 @@ export default function CommandPalette({ setDark }) {
       )}
     </>
   );
-}
+}

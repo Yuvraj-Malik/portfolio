@@ -132,7 +132,7 @@ const PROJECTS = [
       "Live leaderboard system",
       "Anti-cheat strike + admin moderation panel",
     ],
-    authoritySignal: "Production-ready campus event infrastructure",
+    authoritySignal: "Hosted a 30-team live coding event with zero downtime.",
     overview: {
       problem:
         "Most competitive coding platforms are individual-focused — there's no good tooling for team-based live coding competitions.",
@@ -273,6 +273,7 @@ const PROJECTS = [
     ],
     github: "https://github.com/Yuvraj-Malik/ReserveIt",
     live: "https://resrvit.onrender.com/",
+    liveNote: "Free server: the first load can take ~30s while it wakes up.",
   },
   {
     id: "acute-pancreatitis",
@@ -383,50 +384,53 @@ const PROJECTS = [
   },
   {
     id: "spotlight",
-    title: "Spotlight for Windows",
-    thesis: "macOS Spotlight, rebuilt for Windows. Alt+Space, type, Enter.",
+    title: "Zelo",
+    thesis: "macOS Spotlight, rebuilt for Windows, with a private AI that runs on your own laptop.",
     category: "Systems",
-    status: "active",
-    type: ["systems"],
-    tech: ["Tauri 2", "Rust", "React", "TypeScript"],
+    status: "shipped",
+    type: ["systems", "ai"],
+    tech: ["Rust", "Tauri 2", "React", "TypeScript", "Ollama"],
     highlights: [
-      "Fuzzy search across Start Menu apps as you type",
-      "Inline calculator ('45*12', 'sqrt(144)') and system commands (lock, sleep, settings pages)",
-      "Results you launch often rank higher over time",
-      "Borderless, translucent window with a native acrylic look",
+      "Alt+Space to launch apps and find any file or folder by name across all drives, sub-millisecond",
+      "Plain-English actions run by a local LLM: \"remind me at 6 to call mom\", \"play goat on youtube\", \"turn on dark mode\"",
+      "Questions answered right in the bar, grounded in Wikipedia with the source shown",
+      "Live weather, time zones and a calculator, answered instantly without any AI",
+      "Full-screen reminders, self-learning nicknames, media controls; ships as a ~4 MB installer",
     ],
     authoritySignal:
-      "No cold start: the window already exists and only shows or hides on the hotkey.",
+      "The AI runs fully on-device and can only pick from a fixed set of safe actions; times are parsed in Rust, not by the model.",
     overview: {
       problem:
-        "Windows search is slow to open, mixes in web results, and doesn't learn what you use. macOS Spotlight feels instant by comparison.",
+        "Windows search is slow to open, mixes in web results, and can't do anything beyond finding things. macOS Spotlight feels instant by comparison, and neither understands a plain-English request.",
       approach:
-        "Built a native launcher with a Rust core (Tauri 2) and a React UI. The app index is built on a background thread and kept in memory, so each keystroke is a fuzzy match in RAM.",
+        "Built a native launcher with a Rust core (Tauri 2) and a React UI. Apps, file names and icons live in memory, so typing is a RAM scan. A local LLM (Qwen 2.5 via Ollama) turns sentences into a fixed set of safe actions, with output forced into a JSON schema and validated in Rust.",
       outcome:
-        "A launcher that opens instantly on Alt+Space and ranks results by how you actually use them. Packaged .exe release coming soon.",
+        "Zelo v0.1.0 is released on GitHub: a ~4 MB installer that starts with Windows, opens instantly on Alt+Space, and handles search, answers, music and reminders from one bar.",
     },
     architecture: {
       description:
-        "Global hotkey (Alt+Space) → pre-created hidden window shown → React search bar → Tauri command → Rust providers (apps, calculator, system, web) queried in memory → usage-based ranking → launch.",
+        "Global hotkey → pre-created hidden window shown → React bar fires parallel requests → Rust providers (apps, whole-drive file index, calculator, time/weather, system) answer from memory, while the local LLM and Wikipedia lookups stream in → ranked results → action (open, play, remind, toggle).",
       decisions: [
-        "Create the window once at startup and only show or hide it, so opening never pays a cold-start cost",
-        "Keep the app index in memory and build it on a background thread, so search never touches the disk",
-        "Drop stale responses in the UI, so fast typing never shows results for an old query",
-        "One Rust file per provider, so adding a feature means adding one file and registering it",
+        "Create the window once and only show or hide it, so opening never pays a cold-start cost",
+        "Keep apps, file names and icons in memory and persist them to disk, so restarts are instant",
+        "Run AI, weather and file lookups in parallel and drop stale responses, so typing never waits on the network or the model",
+        "Constrain the LLM to a JSON schema of safe actions, and parse times like \"6 pm\" or \"in 20 minutes\" in Rust for exact reminders",
       ],
     },
     challenges: [
-      "Matching macOS-level smoothness meant avoiding any work on the hotkey path, so everything heavy happens at startup",
-      "Fast typers outrun search responses, so each response is checked against the latest query before it renders",
-      "Ranking needs memory across sessions, so launch counts persist to a small usage file in AppData",
+      "A 6.6 GB model split between CPU and GPU took 4.4 s per request; profiling with Ollama led to a 3B model that fits fully on the GPU, answering in about 0.9 s",
+      "Small models invent field names and fuzzy times, so a forced JSON schema plus Rust-side validation keeps actions exact",
+      "Store/MSIX apps like Claude have no shortcut file, so apps are also read from Windows' own All Apps list, with icons extracted through the Shell API",
+      "Indexing whole drives without eating memory meant skipping system folders and storing a compact name list that reloads instantly",
     ],
     metrics: [
-      { label: "Search Providers", value: "4", context: "apps · calculator · system · web" },
-      { label: "Cold Start on Hotkey", value: "None", context: "window pre-created, show/hide only" },
-      { label: "Search Index", value: "In-memory", context: "built on a background thread" },
+      { label: "AI response", value: "~0.9 s", context: "Qwen 2.5 3B, fully on GPU, on-device" },
+      { label: "File search", value: "<1 ms", context: "in-memory name index across all drives" },
+      { label: "Installer", value: "~4 MB", context: "Rust + Tauri, starts with Windows" },
     ],
-    github: "https://github.com/Yuvraj-Malik/spotlight",
-    live: null,
+    github: "https://github.com/Yuvraj-Malik/zelo",
+    live: "https://github.com/Yuvraj-Malik/zelo/releases/latest",
+    liveLabel: "Download",
   },
   {
     id: "pose-detection",
@@ -530,20 +534,24 @@ const PROJECTS = [
 
 const ENGINEERING_DECISIONS = [
   {
-    title: "Why I avoid overengineering",
-    body: "Most problems don’t need complex architectures. Adding layers too early slows development and makes systems harder to maintain. I start simple, and only introduce complexity when there’s a clear need for it.",
+    title: "Why Git-Mind never auto-merges",
+    project: "Git-Mind",
+    body: "An AI that can push to main is one bad patch away from an outage. So the fixer only opens a pull request, only after the project's own tests pass, and it may not touch test files. Speed comes from the draft; trust stays with the reviewer.",
   },
   {
-    title: "Why I build for failure, not perfection",
-    body: "Systems will fail — that’s a guarantee. Instead of chasing perfect code, I focus on graceful fallbacks, error handling, and recoverability. Resilient systems matter more than ideal ones.",
+    title: "Why Gauntlet's guard isn't an LLM",
+    project: "Gauntlet",
+    body: "If an LLM judges whether a payment is safe, the attacker just has to fool one more model. Gauntlet tracks where each payee and amount came from and applies a fixed policy instead. That's harder to talk around, and on the dev split it cut attack success from 48% to 4% without blocking a single wanted payment.",
   },
   {
-    title: "Why developer experience matters",
-    body: "Good tooling, clear structure, and fast feedback loops make teams exponentially more productive. If the codebase is hard to work with, everything slows down — including innovation.",
+    title: "Why ResrvIt keeps every rule in one layer",
+    project: "ResrvIt",
+    body: "Weekly limits, queue order, strikes and timetable clashes all live in the service layer, never in controllers or templates. That's what made 27 end-to-end tests possible, and it means a rule change is one edit, not a hunt across pages.",
   },
   {
-    title: "Why consistency beats cleverness",
-    body: "Clever code might feel impressive, but it’s often hard to read and maintain. I prefer predictable patterns and consistency so that anyone can understand and extend the system.",
+    title: "Why the clinical tool refuses some inputs",
+    project: "Acute Pancreatitis Platform",
+    body: "A model asked about a patient unlike anything it was trained on still returns a confident number. So values far outside the training range are blocked, slightly outside are flagged, and every result shows the factors that drove it. A clear refusal beats a silent guess.",
   },
 ];
 
@@ -560,7 +568,10 @@ const PROJECT_IMAGES = {
     "/images/projects/Git-Mind-3.png",
     "/images/projects/Git-Mind-4.png",
   ],
-  gauntlet: [],
+  gauntlet: [
+    "/images/projects/Gauntlet-1.png",
+    "/images/projects/Gauntlet-2.png",
+  ],
   "code-vault": [
     "/images/projects/Vault-1.png",
     "/images/projects/Vault-2.png",
@@ -692,6 +703,8 @@ function ProjectImageBox({
   fallbackBg,
 }) {
   const images = useMemo(() => getProjectImagePaths(projectId), [projectId]);
+  const projectTitle =
+    PROJECTS.find((p) => p.id === projectId)?.title || "Project";
   const [activeIndex, setActiveIndex] = useState(0);
   const [fullscreenIndex, setFullscreenIndex] = useState(null);
   const [imageFailed, setImageFailed] = useState(false);
@@ -776,7 +789,7 @@ function ProjectImageBox({
         {!imageFailed && activeImage ? (
           <img
             src={usePngFallback ? activeImage : toWebpPath(activeImage)}
-            alt={`Project preview ${activeIndex + 1}`}
+            alt={`${projectTitle} screenshot ${activeIndex + 1} of ${images.length}`}
             decoding="async"
             loading="eager"
             fetchPriority="high"
@@ -954,7 +967,7 @@ function ProjectImageBox({
         >
           <img
             src={toWebpPath(images[fullscreenIndex])}
-            alt={`Fullscreen project preview ${fullscreenIndex + 1}`}
+            alt={`${projectTitle} screenshot ${fullscreenIndex + 1} of ${images.length}, enlarged`}
             decoding="async"
             onError={(e) => {
               const png = images[fullscreenIndex];
@@ -1518,8 +1531,21 @@ function ProjectExpanded({ project, dark, c, mode, onClose, isNarrow }) {
                 onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
                 onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
               >
-                Live Demo ↗
+                {project.liveLabel || "Live Demo"} ↗
               </a>
+            )}
+            {project.live && project.liveNote && (
+              <span
+                style={{
+                  flexBasis: "100%",
+                  fontFamily: "'DM Mono', monospace",
+                  fontSize: 10,
+                  letterSpacing: "0.04em",
+                  color: dark ? "#8f8f8f" : "#777",
+                }}
+              >
+                {project.liveNote}
+              </span>
             )}
           </div>
         </div>
@@ -1837,8 +1863,21 @@ function ProjectExpanded({ project, dark, c, mode, onClose, isNarrow }) {
                 onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
                 onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
               >
-                Live Demo ↗
+                {project.liveLabel || "Live Demo"} ↗
               </a>
+            )}
+            {project.live && project.liveNote && (
+              <span
+                style={{
+                  flexBasis: "100%",
+                  fontFamily: "'DM Mono', monospace",
+                  fontSize: 10,
+                  letterSpacing: "0.04em",
+                  color: dark ? "#8f8f8f" : "#777",
+                }}
+              >
+                {project.liveNote}
+              </span>
             )}
           </div>
         </div>
@@ -2347,6 +2386,18 @@ export default function Projects() {
                       : "#ececec")
                   }
                 >
+                  <p
+                    style={{
+                      margin: "0 0 8px 0",
+                      fontFamily: "'DM Mono', monospace",
+                      fontSize: 9.5,
+                      letterSpacing: "0.14em",
+                      textTransform: "uppercase",
+                      color: dark ? "#8f8f8f" : "#8a8a8a",
+                    }}
+                  >
+                    {d.project}
+                  </p>
                   <p
                     style={{
                       margin: "0 0 10px 0",

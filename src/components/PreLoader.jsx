@@ -12,10 +12,17 @@ function revealBody(instant = false) {
 function isFirstVisit() {
   if (typeof shouldShowPreloader === "boolean") return shouldShowPreloader;
 
+  // Show the intro once per browser, never on reloads or back/forward,
+  // and never for people who prefer reduced motion.
   try {
     const nav = performance.getEntriesByType("navigation")[0];
+    const reducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     shouldShowPreloader = !(
+      reducedMotion ||
       (nav && (nav.type === "reload" || nav.type === "back_forward")) ||
+      localStorage.getItem("pl_done") ||
       sessionStorage.getItem("pl_done")
     );
   } catch {
@@ -71,13 +78,42 @@ export default function Preloader({ onDone = () => {} }) {
       return id;
     };
 
-    schedule(() => setLines(true), 80);
-    schedule(() => setLines(false), 700);
-    schedule(() => setCorners(true), 200);
-    schedule(() => setInitY(true), 360);
-    schedule(() => setInitM(true), 500);
-    schedule(() => setRule(true), 780);
-    schedule(() => setName(true), 1020);
+    // Whole intro takes ~1.4s (was ~4.1s). Any click or key skips it.
+    const markDone = () => {
+      try {
+        localStorage.setItem("pl_done", "1");
+      } catch {
+        /* storage blocked: intro may show again next visit */
+      }
+    };
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      timers.forEach(clearTimeout);
+      if (typeRef.current) {
+        clearInterval(typeRef.current);
+        typeRef.current = null;
+      }
+      markDone();
+      setExiting(true);
+      revealBody(false);
+      schedule(() => {
+        setDone(true);
+        onDone();
+      }, 300);
+    };
+    window.addEventListener("pointerdown", finish, { once: true });
+    window.addEventListener("keydown", finish, { once: true });
+
+    schedule(() => setLines(true), 40);
+    schedule(() => setLines(false), 380);
+    schedule(() => setCorners(true), 80);
+    schedule(() => setInitY(true), 120);
+    schedule(() => setInitM(true), 200);
+    schedule(() => setRule(true), 320);
+    schedule(() => setName(true), 420);
     schedule(() => {
       setTagShow(true);
       let index = 0;
@@ -90,25 +126,28 @@ export default function Preloader({ onDone = () => {} }) {
           clearInterval(typeRef.current);
           typeRef.current = null;
         }
-      }, 42);
-    }, 1200);
+      }, 12);
+    }, 480);
     schedule(() => {
       if (typeRef.current) {
         clearInterval(typeRef.current);
         typeRef.current = null;
       }
       setExiting(true);
-    }, 3400);
+    }, 1000);
     schedule(() => {
-      sessionStorage.setItem("pl_done", "1");
+      markDone();
       revealBody(false);
-    }, 3600);
+    }, 1080);
     schedule(() => {
+      finished = true;
       setDone(true);
       onDone();
-    }, 4100);
+    }, 1500);
 
     return () => {
+      window.removeEventListener("pointerdown", finish);
+      window.removeEventListener("keydown", finish);
       timers.forEach(clearTimeout);
       if (typeRef.current) {
         clearInterval(typeRef.current);

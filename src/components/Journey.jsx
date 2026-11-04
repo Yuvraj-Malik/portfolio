@@ -20,6 +20,48 @@ function useDarkMode() {
 const TIMELINE = [
   {
     year: "2026",
+    title: "Acute Pancreatitis Platform",
+    type: "project",
+    tip: "Explainable clinical risk tool around an ML model",
+    stack: "FastAPI · React · SHAP",
+  },
+  {
+    year: "2026",
+    title: "ResrvIt",
+    type: "project",
+    tip: "Campus room + equipment booking with approvals",
+    stack: "Java · Spring Boot · PostgreSQL",
+  },
+  {
+    year: "2026",
+    title: "Zelo",
+    type: "project",
+    tip: "Spotlight for Windows with an on-device AI",
+    stack: "Rust · Tauri · React · Ollama",
+  },
+  {
+    year: "2026",
+    title: "Git-Mind",
+    type: "project",
+    tip: "AI fixes failing CI and opens tested PRs",
+    stack: "Node.js · BullMQ · Gemini",
+  },
+  {
+    year: "2026",
+    title: "Gauntlet",
+    type: "project",
+    tip: "Red-team + guard for AI agents making payments",
+    stack: "Python · PayPal · Playwright",
+  },
+  {
+    year: "2026",
+    title: "ICH Segmentation GAN",
+    type: "project",
+    tip: "CT scans to hemorrhage masks, 0.72 Dice",
+    stack: "PyTorch · Pix2Pix · PatchGAN",
+  },
+  {
+    year: "2026",
     title: "Technical Secretary — LEAD",
     type: "leadership",
     tip: "Promoted to technical secretary",
@@ -126,7 +168,7 @@ const ROLES = [
   {
     role: "Web Development Intern",
     org: "SkillCraft Technology",
-    duration: "Jan 2026 — Jan 2026",
+    duration: "Jan 2026",
     type: "Internship",
     bullets: [
       "Built web interfaces using React.js and HTML5",

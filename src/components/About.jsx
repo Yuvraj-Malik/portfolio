@@ -103,37 +103,41 @@ const skillGroups = [
     id: "core",
     label: "Core Stack",
     skills: [
-      { name: "Python", context: "AI · scripting · backends" },
-      { name: "JavaScript", context: "fullstack · logic · APIs" },
+      { name: "Python", context: "AI · agents · FastAPI" },
+      { name: "JavaScript / TS", context: "React · Node · Tauri UIs" },
+      { name: "Java", context: "Spring Boot · JPA · Security" },
       { name: "React", context: "UIs · SPAs · components" },
-      { name: "Node.js", context: "servers · REST · real-time" },
+      { name: "Node.js", context: "Express · queues · real-time" },
+      { name: "FastAPI", context: "ML serving · validation" },
+      { name: "SQL", context: "PostgreSQL · MySQL · Flyway" },
       { name: "MongoDB", context: "NoSQL · data modeling" },
-      { name: "MySQL", context: "relational · queries" },
-      { name: "Tailwind", context: "styling · design systems" },
-      { name: "REST APIs", context: "integration · contracts" },
     ],
   },
   {
     id: "ai",
     label: "AI & Systems",
     skills: [
-      { name: "TensorFlow", context: "model training · pipelines" },
+      { name: "PyTorch", context: "GANs · training · eval" },
+      { name: "TensorFlow", context: "TF Lite · MoveNet" },
+      { name: "LLM Agents", context: "tool calling · RAG · guards" },
       { name: "OpenCV", context: "vision · image processing" },
-      { name: "MediaPipe", context: "gesture · pose detection" },
-      { name: "Pandas", context: "data wrangling · analysis" },
-      { name: "NumPy", context: "numerical · matrix ops" },
-      { name: "Matplotlib", context: "visualization · plots" },
+      { name: "MediaPipe", context: "hands · pose tracking" },
+      { name: "scikit-learn", context: "ensembles · SHAP" },
+      { name: "Rust", context: "Tauri · native desktop" },
+      { name: "NumPy / Pandas", context: "numerical · data wrangling" },
     ],
   },
   {
     id: "tools",
     label: "Tools",
     skills: [
+      { name: "Docker", context: "containers · Render deploys" },
+      { name: "Redis + BullMQ", context: "job queues · pub/sub" },
+      { name: "Git & GitHub", context: "webhooks · Actions · PRs" },
+      { name: "Playwright", context: "browser automation · tests" },
       { name: "C / C++", context: "systems · DSA · low-level" },
       { name: "Data Structures", context: "problem solving · LeetCode" },
-      { name: "GitHub", context: "version control · collab" },
       { name: "Arduino", context: "hardware · prototyping" },
-      { name: "VS Code", context: "primary editor" },
       { name: "Postman", context: "API testing · debugging" },
     ],
   },
@@ -805,8 +809,15 @@ export default function About() {
                   }}
                 >
                   <img
-                    src="/images/Profile.jpeg"
+                    src="/images/Profile-sm.webp"
                     alt="Yuvraj Malik"
+                    width={188}
+                    height={228}
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(".jpeg"))
+                        e.currentTarget.src = "/images/Profile.jpeg";
+                    }}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1109,9 +1120,13 @@ export default function About() {
             }}
           >
             <img
-              src="/images/Profile.jpeg"
+              src="/images/Profile.webp"
               alt="Yuvraj Malik"
               onClick={(e) => e.stopPropagation()}
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(".jpeg"))
+                  e.currentTarget.src = "/images/Profile.jpeg";
+              }}
               style={{
                 width: "min(520px, 90vw)",
                 maxHeight: "88vh",
