@@ -502,8 +502,7 @@ export default function Contact() {
                   maxWidth: 340,
                 }}
               >
-                Drop a message and I'll get back within 24 hours to dig into the
-                details.
+                Drop a message and I'll usually reply within a day or two.
               </p>
 
               {/* CTA button — hidden once form opens */}
@@ -577,7 +576,7 @@ export default function Contact() {
                           lineHeight: 1.65,
                         }}
                       >
-                        I'll get back to you within 24 hours.
+                        I'll usually reply within a day or two.
                       </p>
                       <button
                         onClick={() => setStatus("idle")}

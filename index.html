@@ -25,7 +25,7 @@
     <meta property="og:image" content="https://yuvrajm.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Yuvraj Malik: AI systems, full stack, security. 14/14 CI fixes, 48% to 4% attack success, 0.72 Dice." />
+    <meta property="og:image:alt" content="Yuvraj Malik: AI systems, full stack, security. 14/14 CI fixes, 48% to 4% attack success, 0.72 Dice on CT hemorrhage segmentation." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Yuvraj Malik | AI Systems & Full-Stack Engineer" />
     <meta
@@ -63,22 +63,49 @@
       rel="stylesheet"
     />
 
-    <!--
-      Keep body visible by default so the preloader itself can render.
-      Preloader still toggles body classes, but content is never fully hidden.
-    -->
+    <!-- Theme before first paint, so the background matches light/dark with no flash -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) { document.documentElement.classList.add("dark"); }
+      })();
+    </script>
+
     <style>
-      body { opacity: 1; }
-      body.ready {
-        opacity: 1;
-        transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      body.ready-instant { opacity: 1; }
+      html { background: #fffdf9; }
+      html.dark { background: #0b0f14; }
+      /* Static fallback for crawlers / link previews; invisible, React replaces it on mount */
+      .ssr { opacity: 0; }
     </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="ssr">
+        <h1>Yuvraj Malik: I build software that feels like science fiction.</h1>
+        <p>Computer Engineering student at Thapar Institute (TIET), Patiala, building AI systems and full-stack products.</p>
+        <h2>Projects</h2>
+        <ul>
+          <li><strong>Git-Mind</strong>: when CI fails, an AI writes the fix, proves it with your own tests and opens a PR (14/14 fixes).</li>
+          <li><strong>Gauntlet</strong>: red-team benchmark and runtime guard for AI agents moving money through PayPal (attack success 48% to 4%).</li>
+          <li><strong>Code Vault</strong>: team-based coding arena for campus competitions.</li>
+          <li><strong>ICH Segmentation GAN</strong>: Pix2Pix pipeline turning CT scans into hemorrhage masks.</li>
+          <li><strong>ResrvIt</strong>: campus room and lab-equipment booking with approval chains and QR check-out.</li>
+          <li><strong>Acute Pancreatitis Risk Platform</strong>: explainable per-patient mortality-risk assessments.</li>
+          <li><strong>Spatial Console</strong>: build in 3D using just your hands.</li>
+          <li><strong>Zelo</strong>: macOS Spotlight for Windows with a private on-device AI.</li>
+          <li><strong>AI Pose Detection Systems</strong>: real-time exercise form tracking.</li>
+          <li><strong>Jarvis</strong>: voice-activated desktop agent that sees your screen.</li>
+        </ul>
+        <h2>Contact</h2>
+        <p><a href="mailto:yuvraj.malik003@gmail.com">yuvraj.malik003@gmail.com</a> ·
+          <a href="https://github.com/Yuvraj-Malik">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/yuvraj-malik27">LinkedIn</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -160,9 +160,9 @@ const ROLES = [
     duration: "Apr 2026 — Present",
     type: "Leadership",
     bullets: [
-      "Promoted to Technical Secretary at LEAD Society",
-      "Leading technical workshops on HTML, CSS, and Git",
-      "Driving event development and technical initiatives",
+      "Running Obscura, LEAD's CTF platform, from setup to deployment",
+      "Designing and running technical events, including a sabotaged-site vibe coding round",
+      "Leading workshops on web fundamentals and Git for incoming members",
     ],
   },
   {
@@ -171,9 +171,7 @@ const ROLES = [
     duration: "Jan 2026",
     type: "Internship",
     bullets: [
-      "Built web interfaces using React.js and HTML5",
-      "Worked remotely on frontend development tasks",
-      "Applied component-based architecture in real projects",
+      "Built React interfaces for client projects, working remotely",
     ],
   },
   {

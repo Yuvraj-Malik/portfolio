@@ -8,14 +8,14 @@ const BOOT_LINES = [
 
   { text: "$ ls projects/", cls: "dim", delay: 1400 },
   { text: "git-mind/         gauntlet/", cls: "", delay: 1850 },
-  { text: "resrvit/          spotlight/", cls: "", delay: 1950 },
+  { text: "resrvit/          zelo/", cls: "", delay: 1950 },
 
   { text: null, cls: "gap", delay: 2200 },
 
   { text: "$ ./status.sh", cls: "dim", delay: 2400 },
   { text: "[OK] git-mind     14/14 fixes", cls: "green", delay: 2800 },
   { text: "[BUILDING] gauntlet", cls: "green", delay: 3050 },
-  { text: "[ITERATING] spotlight", cls: "green", delay: 3300 },
+  { text: "[ITERATING] zelo", cls: "green", delay: 3300 },
   { text: "~ boundaries breaking", cls: "green", delay: 3400 },
 
   { text: null, cls: "gap", delay: 3600 },
@@ -72,9 +72,9 @@ const SOCIAL_LINKS = [
 ];
 
 const PRINCIPLES = [
-  { val: "Performance", label: "First" },
-  { val: "Scalability", label: "Built-In" },
-  { val: "Clarity", label: "By Design" },
+  { val: "10+", label: "Projects Shipped" },
+  { val: "14/14", label: "CI Fixes Landed" },
+  { val: "48→4%", label: "Attacks Blocked" },
 ];
 
 function useDarkMode() {

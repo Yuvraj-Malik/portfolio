@@ -12,8 +12,8 @@ function revealBody(instant = false) {
 function isFirstVisit() {
   if (typeof shouldShowPreloader === "boolean") return shouldShowPreloader;
 
-  // Show the intro once per browser, never on reloads or back/forward,
-  // and never for people who prefer reduced motion.
+  // Show the intro every time the link is opened, but not on reloads or
+  // back/forward, and never for people who prefer reduced motion.
   try {
     const nav = performance.getEntriesByType("navigation")[0];
     const reducedMotion = window.matchMedia?.(
@@ -21,9 +21,7 @@ function isFirstVisit() {
     ).matches;
     shouldShowPreloader = !(
       reducedMotion ||
-      (nav && (nav.type === "reload" || nav.type === "back_forward")) ||
-      localStorage.getItem("pl_done") ||
-      sessionStorage.getItem("pl_done")
+      (nav && (nav.type === "reload" || nav.type === "back_forward"))
     );
   } catch {
     shouldShowPreloader = false;
@@ -78,14 +76,8 @@ export default function Preloader({ onDone = () => {} }) {
       return id;
     };
 
-    // Whole intro takes ~1.4s (was ~4.1s). Any click or key skips it.
-    const markDone = () => {
-      try {
-        localStorage.setItem("pl_done", "1");
-      } catch {
-        /* storage blocked: intro may show again next visit */
-      }
-    };
+    // Whole intro takes ~1.1s. Any click or key skips it.
+    const markDone = () => {};
 
     let finished = false;
     const finish = () => {
@@ -107,13 +99,13 @@ export default function Preloader({ onDone = () => {} }) {
     window.addEventListener("pointerdown", finish, { once: true });
     window.addEventListener("keydown", finish, { once: true });
 
-    schedule(() => setLines(true), 40);
-    schedule(() => setLines(false), 380);
-    schedule(() => setCorners(true), 80);
-    schedule(() => setInitY(true), 120);
-    schedule(() => setInitM(true), 200);
-    schedule(() => setRule(true), 320);
-    schedule(() => setName(true), 420);
+    schedule(() => setLines(true), 30);
+    schedule(() => setLines(false), 280);
+    schedule(() => setCorners(true), 60);
+    schedule(() => setInitY(true), 90);
+    schedule(() => setInitM(true), 150);
+    schedule(() => setRule(true), 240);
+    schedule(() => setName(true), 310);
     schedule(() => {
       setTagShow(true);
       let index = 0;
@@ -126,24 +118,24 @@ export default function Preloader({ onDone = () => {} }) {
           clearInterval(typeRef.current);
           typeRef.current = null;
         }
-      }, 12);
-    }, 480);
+      }, 14);
+    }, 360);
     schedule(() => {
       if (typeRef.current) {
         clearInterval(typeRef.current);
         typeRef.current = null;
       }
       setExiting(true);
-    }, 1000);
+    }, 1350);
     schedule(() => {
       markDone();
       revealBody(false);
-    }, 1080);
+    }, 1410);
     schedule(() => {
       finished = true;
       setDone(true);
       onDone();
-    }, 1500);
+    }, 1750);
 
     return () => {
       window.removeEventListener("pointerdown", finish);
@@ -162,7 +154,7 @@ export default function Preloader({ onDone = () => {} }) {
   const fg = dark ? "#e8e8e8" : "#0a0a0a";
   const dim = dark ? "rgba(232,232,232,0.18)" : "rgba(10,10,10,0.18)";
   const dim2 = dark ? "rgba(232,232,232,0.35)" : "rgba(10,10,10,0.35)";
-  const tagTone = dark ? "rgba(232,232,232,0.78)" : "rgba(10,10,10,0.68)";
+  const tagTone = dark ? "rgba(232,232,232,0.92)" : "rgba(10,10,10,0.85)";
   const grid = dark ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.035)";
   const line = dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
   const brak = dark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.15)";
@@ -239,19 +231,19 @@ export default function Preloader({ onDone = () => {} }) {
 
         .pl-name {
           font-family: 'DM Mono', monospace;
-          font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
-          color: ${dim2};
+          font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
+          color: ${tagTone};
           transition: opacity 400ms ease;
         }
 
         .pl-tagline {
           font-family: 'DM Mono', monospace;
-          font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
-          color: ${tagTone}; margin-top: 8px; min-height: 14px;
+          font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+          color: ${tagTone}; margin-top: 10px; min-height: 16px;
           transition: opacity 300ms ease;
         }
         .pl-cursor {
-          display: inline-block; width: 1px; height: 11px;
+          display: inline-block; width: 1px; height: 13px;
           background: ${tagTone}; vertical-align: middle;
           margin-left: 2px;
           animation: pl-blink 0.85s step-start infinite;

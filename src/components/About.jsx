@@ -744,35 +744,30 @@ export default function About() {
                 }}
               >
                 <p style={{ margin: 0 }}>
-                  I'm Yuvraj, a Computer Engineering student at TIET Patiala.
-                  I'm drawn to projects that{" "}
+                  I'm Yuvraj, a Computer Engineering student at TIET Patiala,
+                  and the person who says{" "}
                   <span style={{ color: c.emphasis, fontWeight: 500 }}>
-                    push me slightly beyond what I already know
+                    "how hard can it be?"
                   </span>{" "}
-                  — the kind that force me to figure things out rather than
-                  follow instructions.
+                  right before a three-week rabbit hole.
                 </p>
                 <p style={{ margin: 0 }}>
-                  So far, I've focused on building{" "}
+                  That's how I ended up building{" "}
                   <span style={{ color: c.emphasis, fontWeight: 500 }}>
-                    interactive systems and AI-driven applications
-                  </span>{" "}
-                  — from gesture-based controls and computer vision experiments
-                  to full-stack platforms. I enjoy taking complex ideas,
-                  structuring them clearly, and refining them until they perform
-                  reliably in real-world scenarios.
+                    an AI that fixes broken CI pipelines
+                  </span>
+                  , red-teaming agents that move real money, and a Spotlight
+                  clone for Windows because I got tired of waiting for
+                  Microsoft. I like problems where the instructions don't exist
+                  yet. Figuring it out is the fun part.
                 </p>
                 <p style={{ margin: 0 }}>
-                  Right now, I'm strengthening my fundamentals in{" "}
+                  I also care about the boring stuff that makes it work:{" "}
                   <span style={{ color: c.emphasis, fontWeight: 500 }}>
-                    data structures and algorithms
-                  </span>{" "}
-                  alongside building projects — because writing ambitious
-                  systems is important, but{" "}
-                  <span style={{ color: c.emphasis, fontWeight: 500 }}>
-                    understanding how they work under the hood
-                  </span>{" "}
-                  matters just as much.
+                    tests that prove a fix, guards that can't be sweet-talked
+                  </span>
+                  , and fundamentals I keep sharpening so the ambitious stuff
+                  actually holds up.
                 </p>
               </div>
 
