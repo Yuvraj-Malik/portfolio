@@ -828,7 +828,7 @@ export default function DeskScene({ dark, setDark }) {
           /* ignore */
         }
         applyLayout(null);
-        say("Desk reset. Everything’s back where it started.");
+        showOnLaptop("reset", "Desk reset. Everything’s back exactly where it started. Go on, mess it up again.");
       },
     };
 
