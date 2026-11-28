@@ -49,7 +49,7 @@ export default function App() {
             path="/"
             element={
               <>
-                <Hero />
+                <Hero setDark={setDark} />
                 <About />
                 <Suspense fallback={null}>
                   <Projects />

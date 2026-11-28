@@ -1,35 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 
-const BOOT_LINES = [
-  { text: "$ whoami", cls: "dim", delay: 400 },
-  { text: "yuvraj malik", cls: "", delay: 900 },
+const DeskScene = lazy(() => import("./DeskScene"));
 
-  { text: null, cls: "gap", delay: 1200 },
-
-  { text: "$ ls projects/", cls: "dim", delay: 1400 },
-  { text: "git-mind/         gauntlet/", cls: "", delay: 1850 },
-  { text: "resrvit/          zelo/", cls: "", delay: 1950 },
-
-  { text: null, cls: "gap", delay: 2200 },
-
-  { text: "$ ./status.sh", cls: "dim", delay: 2400 },
-  { text: "[OK] git-mind     14/14 fixes", cls: "green", delay: 2800 },
-  { text: "[BUILDING] gauntlet", cls: "green", delay: 3050 },
-  { text: "[ITERATING] zelo", cls: "green", delay: 3300 },
-  { text: "~ boundaries breaking", cls: "green", delay: 3400 },
-
-  { text: null, cls: "gap", delay: 3600 },
-
-  { text: "$ echo $STATUS", cls: "dim", delay: 3800 },
-  { text: "building things that shouldn't exist.", cls: "accent", delay: 4200 },
-
-  // 👇 NEW COMMAND INTERFACE SECTION
-  { text: null, cls: "gap", delay: 4700 },
-  { text: "$ ./launch", cls: "dim", delay: 5000 },
-  { text: "initializing command interface...", cls: "", delay: 5400 },
-  { text: "[system] ready", cls: "green", delay: 5800 },
-  { text: "[hint] press Ctrl + K", cls: "dim", delay: 6200 },
-];
 
 const SOCIAL_LINKS = [
   {
@@ -94,212 +66,57 @@ function useDarkMode() {
   return dark;
 }
 
-function TerminalCard({ dark }) {
-  const [lines, setLines] = useState([]);
-  const [showCursor, setShowCursor] = useState(false);
-  const bodyRef = useRef(null);
 
-  useEffect(() => {
-    const timers = BOOT_LINES.map(({ text, cls, delay }, i) =>
-      setTimeout(() => {
-        setLines((prev) => [...prev, { text, cls, id: i }]);
-        if (i === BOOT_LINES.length - 1) {
-          setTimeout(() => setShowCursor(true), 300);
-        }
-      }, delay),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, []);
 
-  useEffect(() => {
-    if (bodyRef.current)
-      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
-  }, [lines]);
-
-  const lineStyle = (cls) => {
-    if (cls === "dim") return { color: dark ? "#cdcdcd" : "#464646" };
-    if (cls === "green") return { color: dark ? "#4ade80" : "#16a34a" };
-    if (cls === "accent")
-      return { color: dark ? "#ffffff" : "#111111", fontWeight: 500 };
-    return { color: dark ? "#aaa" : "#777" };
+function SocialPills({ dark }) {
+  const c = {
+    line: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
+    glass: dark ? "rgba(14,17,22,0.6)" : "rgba(255,255,255,0.7)",
+    text: dark ? "#cfcfcf" : "#2a2a2a",
+    dim: dark ? "#6f6f6f" : "#8a8a8a",
+    hover: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+    bright: dark ? "#ffffff" : "#000000",
+    accent: dark ? "#4ade80" : "#16a34a",
   };
-
   return (
-    <div style={{ width: "100%", maxWidth: "540px" }}>
-      {/* Glass card */}
-      <div
-        style={{
-          borderRadius: "16px",
-          overflow: "hidden",
-          border: dark
-            ? "1px solid rgba(255,255,255,0.18)"
-            : "1px solid rgba(255,255,255,0.9)",
-          background: dark ? "rgba(16,16,16,0.9)" : "rgba(255,255,255,0.75)",
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
-          boxShadow: dark
-            ? "0 0 0 1px rgba(255,255,255,0.08), 0 16px 56px rgba(0,0,0,0.7), 0 4px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)"
-            : "0 16px 56px rgba(0,0,0,0.13), 0 4px 16px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            padding: "14px 18px",
-            borderBottom: dark
-              ? "1px solid rgba(255,255,255,0.07)"
-              : "1px solid rgba(0,0,0,0.06)",
-            background: dark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-block",
-              width: 11,
-              height: 11,
-              borderRadius: "50%",
-              background: "#ff5f57",
-            }}
-          />
-          <span
-            style={{
-              display: "inline-block",
-              width: 11,
-              height: 11,
-              borderRadius: "50%",
-              background: "#febc2e",
-            }}
-          />
-          <span
-            style={{
-              display: "inline-block",
-              width: 11,
-              height: 11,
-              borderRadius: "50%",
-              background: "#28c840",
-            }}
-          />
-          <span
-            style={{
-              fontFamily: "'DM Mono', monospace",
-              fontSize: "11px",
-              letterSpacing: "0.06em",
-              color: dark ? "#777" : "#202020",
-              marginLeft: "8px",
-            }}
-          >
-            yuvraj@portfolio ~ zsh
-          </span>
-        </div>
-
-        {/* Body */}
-        <div
-          ref={bodyRef}
-          style={{
-            padding: "20px 22px 24px",
-            fontFamily: "'DM Mono', monospace",
-            fontSize: "12.5px",
-            lineHeight: 1.9,
-            minHeight: "280px",
-            overflowY: "auto",
-            scrollbarWidth: "none",
-          }}
-        >
-          {lines.map(({ text, cls, id }) =>
-            cls === "gap" ? (
-              <div key={id} style={{ height: "6px" }} />
-            ) : (
-              <div
-                key={id}
-                style={{
-                  ...lineStyle(cls),
-                  animation: "hero-term-in 0.25s ease both",
-                }}
-              >
-                {text}
-              </div>
-            ),
-          )}
-          {showCursor && (
-            <span
-              style={{
-                display: "inline-block",
-                width: 7,
-                height: 13,
-                background: dark ? "#ddd" : "#111",
-                opacity: 0.6,
-                verticalAlign: "text-bottom",
-                marginLeft: 2,
-                animation: "hero-blink 1.1s step-start infinite",
-              }}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Social pills */}
-      <div
-        style={{
-          display: "flex",
-          gap: "8px",
-          marginTop: "14px",
-          flexWrap: "wrap",
-        }}
-      >
+    <div className="hud-row">
+      <style>{`
+        .hud-row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:4px; flex-wrap:wrap; }
+        .hud-hint { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:${c.dim}; }
+        .hud-hint b { color:${c.accent}; font-weight:500; }
+        .hud { position:relative; display:flex; border:1px solid ${c.line}; border-radius:6px; background:${c.glass};
+          backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+        .hud::before, .hud::after { content:""; position:absolute; width:8px; height:8px; border-color:${c.accent}; border-style:solid; opacity:.8; }
+        .hud::before { top:-3px; left:-3px; border-width:1px 0 0 1px; }
+        .hud::after { bottom:-3px; right:-3px; border-width:0 1px 1px 0; }
+        .hud a { position:relative; display:flex; align-items:center; gap:8px; padding:10px 14px; text-decoration:none;
+          font-family:'DM Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:${c.text};
+          transition: color 160ms ease, background 160ms ease; }
+        .hud a + a { border-left:1px solid ${c.line}; }
+        .hud a::after { content:""; position:absolute; left:0; top:-1px; height:1px; width:0; background:${c.accent};
+          box-shadow:0 0 8px ${c.accent}; transition: width 260ms cubic-bezier(.16,1,.3,1); }
+        .hud a:hover { color:${c.bright}; background:${c.hover}; }
+        .hud a:hover::after { width:100%; }
+        .hud a:focus-visible { outline:1px solid ${c.accent}; outline-offset:-3px; }
+        .hud .arr { opacity:.45; transition: transform 160ms ease, opacity 160ms ease; }
+        .hud a:hover .arr { opacity:1; transform: translate(2px,-2px); }
+        @media (max-width: 560px) { .hud a .lbl { display:none; } .hud a { padding:10px 13px; } }
+      `}</style>
+      <span className="hud-hint"><b>●</b> drag · click · green note resets</span>
+      <nav className="hud" aria-label="Profiles">
         {SOCIAL_LINKS.map((s) => (
-          <a
-            key={s.name}
-            href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              fontFamily: "'DM Mono', monospace",
-              fontSize: "11px",
-              letterSpacing: "0.04em",
-              color: dark ? "#f0f0f0" : "#111",
-              textDecoration: "none",
-              padding: "7px 14px",
-              borderRadius: "100px",
-              border: dark
-                ? "1px solid rgba(255,255,255,0.3)"
-                : "1px solid rgba(0,0,0,0.2)",
-              background: dark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(255,255,255,0.8)",
-              fontWeight: 500,
-              transition: "all 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = dark ? "#fff" : "#111";
-              e.currentTarget.style.color = dark ? "#111" : "#fff";
-              e.currentTarget.style.borderColor = dark ? "#fff" : "#111";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = dark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(255,255,255,0.8)";
-              e.currentTarget.style.color = dark ? "#f0f0f0" : "#111";
-              e.currentTarget.style.borderColor = dark
-                ? "rgba(255,255,255,0.3)"
-                : "rgba(0,0,0,0.2)";
-            }}
-          >
+          <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
             {s.icon}
-            {s.name}
+            <span className="lbl">{s.name}</span>
+            <span className="arr" aria-hidden="true">↗</span>
           </a>
         ))}
-      </div>
+      </nav>
     </div>
   );
 }
 
-export default function Hero() {
+export default function Hero({ setDark }) {
   const dark = useDarkMode();
 
   return (
@@ -396,7 +213,7 @@ export default function Hero() {
                   fontWeight: 500,
                 }}
               >
-                Systems Thinking • AI • Full-Stack
+                Open to internships • AI • Full-Stack
               </span>
             </div>
 
@@ -435,12 +252,12 @@ export default function Hero() {
                 marginBottom: "40px",
               }}
             >
-              I combine strong fundamentals with practical execution — building
-              systems that{" "}
+              AI systems with guardrails, full-stack products people actually
+              use, and{" "}
               <span
                 style={{ color: dark ? "#ffffff" : "#111", fontWeight: 500 }}
               >
-                perform, scale, and solve real problems.
+                the occasional thing that probably shouldn’t exist.
               </span>
             </p>
 
@@ -552,9 +369,14 @@ export default function Hero() {
           {/* ── RIGHT ── */}
           <div
             className="hero-a6"
-            style={{ display: "flex", justifyContent: "flex-end" }}
+            style={{ display: "flex", justifyContent: "flex-end", minWidth: 0 }}
           >
-            <TerminalCard dark={dark} />
+            <div style={{ width: "100%", maxWidth: 820, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+              <Suspense fallback={<div style={{ width: "100%", maxWidth: 820, aspectRatio: "1 / 1" }} />}>
+                <DeskScene dark={dark} setDark={setDark} />
+              </Suspense>
+              <SocialPills dark={dark} />
+            </div>
           </div>
         </div>
       </section>
