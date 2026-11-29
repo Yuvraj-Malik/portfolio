@@ -51,12 +51,14 @@ export default function App() {
               <>
                 <Hero setDark={setDark} />
                 <About />
-                <Suspense fallback={null}>
+                {/* Below-the-fold sections load once the intro is done, so they
+                    don't compete with it for the main thread. */}
+                {preloaderDone && <Suspense fallback={null}>
                   <Projects />
                   <Journey />
                   <Contact />
                   <Footer />
-                </Suspense>
+                </Suspense>}
               </>
             }
           />

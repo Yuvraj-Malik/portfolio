@@ -357,7 +357,7 @@ export default function DeskScene({ dark, setDark, onReady }) {
     const deskLegMat = std(0x101317, { metalness: 0.8, roughness: 0.3 });
     const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, emissive: 0xe5e7eb, emissiveIntensity: 0.55 });
     // RGB, dark mode only: desk edge strip, a soft glow under the desk, the
-    // keyboard backlight and a halo behind the blackboard, all on one slow cycle.
+    // keyboard backlight, all on one slow cycle.
     const rgbColor = new THREE.Color();
     edgeMat.toneMapped = false; // keep the strip's colour saturated
     // soft coloured pool of light on the floor under the desk
@@ -647,18 +647,6 @@ export default function DeskScene({ dark, setDark, onReady }) {
     const boardMat = new THREE.MeshStandardMaterial({ color: t1.board, roughness: 0.92, metalness: 0 });
     const frameM = mesh(new RoundedBoxGeometry(BOARD.w + 0.12, BOARD.h + 0.12, 0.05, 2, 0.02), frameMat);
     frameM.position.set(BOARD.x, BOARD.y, WALL_Z - 0.02);
-    const haloTex = canvasTexture((g, w, h) => {
-      const grd = g.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w / 2);
-      grd.addColorStop(0, "rgba(255,255,255,0.9)");
-      grd.addColorStop(0.45, "rgba(255,255,255,0.35)");
-      grd.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = grd;
-      g.fillRect(0, 0, w, h);
-    }, 256, 256);
-    const haloMat = new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w + 1.3, BOARD.h + 1.1), haloMat);
-    halo.position.set(BOARD.x, BOARD.y, WALL_Z - 0.045);
-    scene.add(halo);
     const boardM = mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), boardMat);
     boardM.position.set(BOARD.x, BOARD.y, WALL_Z + 0.008);
     const tray = mesh(new THREE.BoxGeometry(BOARD.w * 0.9, 0.04, 0.08), frameMat);
@@ -867,7 +855,6 @@ export default function DeskScene({ dark, setDark, onReady }) {
       if (keyboardMat) keyboardMat.emissiveIntensity = isDark ? 0.6 : 0.08;
       if (!isDark && keyboardMat) keyboardMat.emissive.set(0xffffff);
       underGlow.opacity = isDark ? 0.32 : 0;
-      haloMat.opacity = isDark ? 0.38 : 0;
       edgeMat.emissiveIntensity = isDark ? 0.75 : 0;
       Object.values(cardMeshes).forEach((c) => {
         c.m.material.map?.dispose();
@@ -1007,7 +994,6 @@ export default function DeskScene({ dark, setDark, onReady }) {
           edgeMat.color.copy(rgbColor);
           edgeMat.emissive.copy(rgbColor);
           underGlow.color.copy(rgbColor);
-          haloMat.color.copy(rgbColor);
           if (keyboardMat) keyboardMat.emissive.copy(rgbColor).lerp(new THREE.Color(0xffffff), 0.35);
         }
         steam.forEach((s, i) => {
