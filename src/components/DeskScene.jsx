@@ -356,6 +356,24 @@ export default function DeskScene({ dark, setDark, onReady }) {
     const deskTopMat = std(0x15181e, { metalness: 0.7, roughness: 0.28 });
     const deskLegMat = std(0x101317, { metalness: 0.8, roughness: 0.3 });
     const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, emissive: 0xe5e7eb, emissiveIntensity: 0.55 });
+    // RGB, dark mode only: desk edge strip, a soft glow under the desk, the
+    // keyboard backlight and a halo behind the blackboard, all on one slow cycle.
+    const rgbColor = new THREE.Color();
+    edgeMat.toneMapped = false; // keep the strip's colour saturated
+    // soft coloured pool of light on the floor under the desk
+    const floorGlowTex = canvasTexture((g, w, h) => {
+      const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      grd.addColorStop(0, "rgba(255,255,255,0.85)");
+      grd.addColorStop(0.5, "rgba(255,255,255,0.3)");
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+    }, 256, 256);
+    const underGlow = new THREE.MeshBasicMaterial({ map: floorGlowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.8), underGlow);
+    floorGlow.rotation.x = -Math.PI / 2;
+    floorGlow.position.set(0, 0.004, 0.1);
+    scene.add(floorGlow);
     const top = mesh(new RoundedBoxGeometry(DESK.w, 0.09, DESK.d, 4, 0.035), deskTopMat);
     top.position.set(0, DESK.y, 0);
     const edge = mesh(new RoundedBoxGeometry(DESK.w + 0.02, 0.018, DESK.d + 0.02, 2, 0.009), edgeMat);
@@ -629,6 +647,18 @@ export default function DeskScene({ dark, setDark, onReady }) {
     const boardMat = new THREE.MeshStandardMaterial({ color: t1.board, roughness: 0.92, metalness: 0 });
     const frameM = mesh(new RoundedBoxGeometry(BOARD.w + 0.12, BOARD.h + 0.12, 0.05, 2, 0.02), frameMat);
     frameM.position.set(BOARD.x, BOARD.y, WALL_Z - 0.02);
+    const haloTex = canvasTexture((g, w, h) => {
+      const grd = g.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w / 2);
+      grd.addColorStop(0, "rgba(255,255,255,0.9)");
+      grd.addColorStop(0.45, "rgba(255,255,255,0.35)");
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+    }, 256, 256);
+    const haloMat = new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(BOARD.w + 1.3, BOARD.h + 1.1), haloMat);
+    halo.position.set(BOARD.x, BOARD.y, WALL_Z - 0.045);
+    scene.add(halo);
     const boardM = mesh(new THREE.PlaneGeometry(BOARD.w, BOARD.h), boardMat);
     boardM.position.set(BOARD.x, BOARD.y, WALL_Z + 0.008);
     const tray = mesh(new THREE.BoxGeometry(BOARD.w * 0.9, 0.04, 0.08), frameMat);
@@ -834,7 +864,11 @@ export default function DeskScene({ dark, setDark, onReady }) {
       bulbMat.emissiveIntensity = isDark ? 3.2 : 0;
       bulbMat.color.set(isDark ? 0xfff6e0 : 0x3a4250);
       spot.intensity = isDark ? 22 : 0;
-      if (keyboardMat) keyboardMat.emissiveIntensity = isDark ? 0.55 : 0.08;
+      if (keyboardMat) keyboardMat.emissiveIntensity = isDark ? 0.6 : 0.08;
+      if (!isDark && keyboardMat) keyboardMat.emissive.set(0xffffff);
+      underGlow.opacity = isDark ? 0.32 : 0;
+      haloMat.opacity = isDark ? 0.38 : 0;
+      edgeMat.emissiveIntensity = isDark ? 0.75 : 0;
       Object.values(cardMeshes).forEach((c) => {
         c.m.material.map?.dispose();
         c.m.material.map = roleCard(c.title, c.sub, c.accent, t);
@@ -967,6 +1001,15 @@ export default function DeskScene({ dark, setDark, onReady }) {
       lastFrame = now;
       const t = clock.getElapsedTime();
       if (!reduced) {
+        if (darkRef.current) {
+          // one slow hue cycle (~14s), shared by every RGB element
+          rgbColor.setHSL((t / 14) % 1, 0.9, 0.5);
+          edgeMat.color.copy(rgbColor);
+          edgeMat.emissive.copy(rgbColor);
+          underGlow.color.copy(rgbColor);
+          haloMat.color.copy(rgbColor);
+          if (keyboardMat) keyboardMat.emissive.copy(rgbColor).lerp(new THREE.Color(0xffffff), 0.35);
+        }
         steam.forEach((s, i) => {
           const p = (t * 0.45 + i / steam.length) % 1;
           s.position.set(Math.sin(t * 1.7 + i) * 0.035, 0.36 + p * 0.55, 0);
