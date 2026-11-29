@@ -74,6 +74,19 @@ const DEAD_MSGS = [
 ];
 
 export default function NotFound() {
+  // A real 404 (Netlify serves this with status 404) that search engines must not index.
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Page not found | Yuvraj Malik";
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => {
+      document.title = prevTitle;
+      meta.remove();
+    };
+  }, []);
   const dark = useDarkMode();
 
   const [phase, setPhase] = useState("idle");

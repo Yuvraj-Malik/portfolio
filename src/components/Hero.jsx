@@ -68,6 +68,43 @@ function useDarkMode() {
 
 
 
+// Shows a pre-rendered image of the desk instantly, and only boots the live
+// 3D scene once the visitor interacts (move, scroll, tap, key). Keeps the
+// first load fast for people and for search engines.
+function DeskStage({ dark, setDark }) {
+  const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (live) return undefined;
+    const go = () => setLive(true);
+    const evs = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel", "scroll"];
+    evs.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, go));
+  }, [live]);
+  return (
+    <div style={{ position: "relative", width: "100%", maxWidth: 820, aspectRatio: "1 / 1", minWidth: 0 }}>
+      <img
+        src={dark ? "/images/desk-dark.webp" : "/images/desk-light.webp"}
+        srcSet={dark ? "/images/desk-dark-640.webp 640w, /images/desk-dark.webp 1184w" : "/images/desk-light-640.webp 640w, /images/desk-light.webp 1184w"}
+        sizes="(max-width: 900px) 92vw, 600px"
+        alt="3D study desk with a laptop, lamp, coffee mug, books, a blackboard of sticky notes and Yuvraj's role cards"
+        width="1184"
+        height="1184"
+        fetchPriority="high"
+        decoding="async"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: ready ? 0 : 1, transition: "opacity 300ms ease", pointerEvents: "none" }}
+      />
+      {live && (
+        <div style={{ position: "absolute", inset: 0 }}>
+          <Suspense fallback={null}>
+            <DeskScene dark={dark} setDark={setDark} onReady={() => setReady(true)} />
+          </Suspense>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SocialPills({ dark }) {
   const c = {
     line: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)",
@@ -372,9 +409,7 @@ export default function Hero({ setDark }) {
             style={{ display: "flex", justifyContent: "flex-end", minWidth: 0 }}
           >
             <div style={{ width: "100%", maxWidth: 820, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <Suspense fallback={<div style={{ width: "100%", maxWidth: 820, aspectRatio: "1 / 1" }} />}>
-                <DeskScene dark={dark} setDark={setDark} />
-              </Suspense>
+              <DeskStage dark={dark} setDark={setDark} />
               <SocialPills dark={dark} />
             </div>
           </div>

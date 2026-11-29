@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yuvraj Malik | Portfolio</title>
+    <title>Yuvraj Malik | AI Systems &amp; Full-Stack Engineer · Thapar</title>
     <meta
       name="description"
       content="Yuvraj Malik, Computer Engineering student at Thapar Institute, building AI systems and full-stack products: Git-Mind (AI CI fixer), Gauntlet (AI payment security), ResrvIt and more."
     />
     <link rel="canonical" href="https://yuvrajm.dev/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="Yuvraj Malik" />
     <meta name="theme-color" content="#0b0f14" />
 
@@ -38,30 +39,55 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Yuvraj Malik",
-        "url": "https://yuvrajm.dev/",
-        "image": "https://yuvrajm.dev/images/Profile-sm.webp",
-        "jobTitle": "Computer Engineering Student",
-        "email": "mailto:yuvraj.malik003@gmail.com",
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "Thapar Institute of Engineering and Technology"
-        },
-        "sameAs": [
-          "https://github.com/Yuvraj-Malik",
-          "https://www.linkedin.com/in/yuvraj-malik27",
-          "https://leetcode.com/u/Yuvraj-Malik/"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://yuvrajm.dev/#person",
+            "name": "Yuvraj Malik",
+            "url": "https://yuvrajm.dev/",
+            "image": "https://yuvrajm.dev/images/Profile.webp",
+            "jobTitle": "Computer Engineering Student, AI & Full-Stack Developer",
+            "description": "Computer Engineering student at Thapar Institute building AI systems with guardrails and full-stack products: Git-Mind, Gauntlet, ResrvIt, Zelo and more.",
+            "email": "mailto:yuvraj.malik003@gmail.com",
+            "address": { "@type": "PostalAddress", "addressLocality": "Patiala", "addressRegion": "Punjab", "addressCountry": "IN" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "Thapar Institute of Engineering and Technology", "url": "https://www.thapar.edu/" },
+            "memberOf": { "@type": "Organization", "name": "LEAD Society, TIET" },
+            "knowsAbout": ["Artificial Intelligence", "LLM Agents", "Full-Stack Development", "React", "Node.js", "Python", "Java", "Spring Boot", "Rust", "Computer Vision", "AI Security"],
+            "sameAs": [
+              "https://github.com/Yuvraj-Malik",
+              "https://www.linkedin.com/in/yuvraj-malik27",
+              "https://leetcode.com/u/Yuvraj-Malik/",
+              "https://www.naukri.com/code360/profile/YuvrajMalik"
+            ]
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://yuvrajm.dev/#profilepage",
+            "url": "https://yuvrajm.dev/",
+            "name": "Yuvraj Malik — Portfolio",
+            "dateModified": "2026-11-29",
+            "mainEntity": { "@id": "https://yuvrajm.dev/#person" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://yuvrajm.dev/#website",
+            "url": "https://yuvrajm.dev/",
+            "name": "Yuvraj Malik",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://yuvrajm.dev/#person" }
+          }
         ]
       }
     </script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" /></noscript>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="image" type="image/webp" imagesrcset="/images/desk-dark-640.webp 640w, /images/desk-dark.webp 1184w" imagesizes="(max-width: 900px) 92vw, 600px" media="(prefers-color-scheme: dark)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" imagesrcset="/images/desk-light-640.webp 640w, /images/desk-light.webp 1184w" imagesizes="(max-width: 900px) 92vw, 600px" media="(prefers-color-scheme: light)" fetchpriority="high" />
 
     <!-- Theme before first paint, so the background matches light/dark with no flash -->
     <script>
@@ -85,25 +111,35 @@
   <body>
     <div id="root">
       <main class="ssr">
-        <h1>Yuvraj Malik: I build software that feels like science fiction.</h1>
-        <p>Computer Engineering student at Thapar Institute (TIET), Patiala, building AI systems and full-stack products.</p>
+        <h1>Yuvraj Malik — I build software that feels like science fiction.</h1>
+        <p>AI systems with guardrails, full-stack products people actually use. Third-year Computer Engineering student at Thapar Institute of Engineering and Technology (TIET), Patiala, India. Open to internships.</p>
         <h2>Projects</h2>
         <ul>
-          <li><strong>Git-Mind</strong>: when CI fails, an AI writes the fix, proves it with your own tests and opens a PR (14/14 fixes).</li>
-          <li><strong>Gauntlet</strong>: red-team benchmark and runtime guard for AI agents moving money through PayPal (attack success 48% to 4%).</li>
-          <li><strong>Code Vault</strong>: team-based coding arena for campus competitions.</li>
-          <li><strong>ICH Segmentation GAN</strong>: Pix2Pix pipeline turning CT scans into hemorrhage masks.</li>
-          <li><strong>ResrvIt</strong>: campus room and lab-equipment booking with approval chains and QR check-out.</li>
-          <li><strong>Acute Pancreatitis Risk Platform</strong>: explainable per-patient mortality-risk assessments.</li>
-          <li><strong>Spatial Console</strong>: build in 3D using just your hands.</li>
-          <li><strong>Zelo</strong>: macOS Spotlight for Windows with a private on-device AI.</li>
-          <li><strong>AI Pose Detection Systems</strong>: real-time exercise form tracking.</li>
-          <li><strong>Jarvis</strong>: voice-activated desktop agent that sees your screen.</li>
+          <li><strong>Git-Mind</strong> — when CI fails, an AI worker writes the fix, proves it with the project's own tests and opens a pull request. Passed 14/14 benchmark runs. React, Node.js, BullMQ, Redis, MongoDB, Gemini.</li>
+          <li><strong>Gauntlet</strong> — red-team benchmark and runtime guard for AI agents that move money through PayPal; cut attack success from 48% to 4%. Python, Playwright.</li>
+          <li><strong>ResrvIt</strong> — campus room and lab-equipment booking with approval chains, fair-use limits and QR check-out. Java 21, Spring Boot, PostgreSQL.</li>
+          <li><strong>Acute Pancreatitis Risk Platform</strong> — explainable per-patient mortality-risk assessments. FastAPI, React, scikit-learn, SHAP.</li>
+          <li><strong>Zelo</strong> — macOS Spotlight rebuilt for Windows with a private on-device AI. Rust, Tauri, React.</li>
+          <li><strong>Spatial Console</strong> — build in 3D using just your hands. MediaPipe, Three.js.</li>
+          <li><strong>Code Vault</strong> — team-based coding arena for campus competitions.</li>
+          <li><strong>ICH Segmentation GAN</strong> — Pix2Pix pipeline turning CT scans into hemorrhage masks. PyTorch.</li>
+          <li><strong>AI Pose Detection Systems</strong> — real-time exercise form tracking. TensorFlow Lite, OpenCV.</li>
+          <li><strong>Jarvis</strong> — voice-activated desktop agent that sees your screen.</li>
+        </ul>
+        <h2>Experience</h2>
+        <ul>
+          <li>Technical Secretary, LEAD Society, TIET (2026–present)</li>
+          <li>Web Development Intern, SkillCraft Technology (2026)</li>
+          <li>AI/ML Intern, Auraflo (2025)</li>
+          <li>B.E. Computer Engineering, Thapar Institute of Engineering and Technology (2024–2028)</li>
         </ul>
         <h2>Contact</h2>
         <p><a href="mailto:yuvraj.malik003@gmail.com">yuvraj.malik003@gmail.com</a> ·
           <a href="https://github.com/Yuvraj-Malik">GitHub</a> ·
-          <a href="https://www.linkedin.com/in/yuvraj-malik27">LinkedIn</a></p>
+          <a href="https://www.linkedin.com/in/yuvraj-malik27">LinkedIn</a> ·
+          <a href="https://leetcode.com/u/Yuvraj-Malik/">LeetCode</a> ·
+          <a href="https://www.naukri.com/code360/profile/YuvrajMalik">Code360</a> ·
+          <a href="/Resume_Yuvraj_Malik.pdf">Résumé</a></p>
       </main>
     </div>
     <script type="module" src="/src/main.jsx"></script>

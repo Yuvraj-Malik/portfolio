@@ -2,10 +2,26 @@
   command = "npm run build"
   publish = "dist"
 
+# Single hop from any www / http variant straight to https://yuvrajm.dev
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  from = "http://www.yuvrajm.dev/*"
+  to = "https://yuvrajm.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.yuvrajm.dev/*"
+  to = "https://yuvrajm.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://yuvrajm.dev/*"
+  to = "https://yuvrajm.dev/:splat"
+  status = 301
+  force = true
+
+# The site is a single page; anything else gets a real 404 (dist/404.html).
 
 [[headers]]
   for = "/images/*"

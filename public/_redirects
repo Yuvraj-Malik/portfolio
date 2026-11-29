@@ -1,1 +1,1 @@
-/*    /index.html   200
+# Redirects live in netlify.toml. No SPA catch-all: unknown URLs return a real 404.

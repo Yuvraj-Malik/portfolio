@@ -1,0 +1,23 @@
+# Yuvraj Malik
+
+> Third-year Computer Engineering student at Thapar Institute of Engineering and Technology (TIET), Patiala, India. Builds AI systems with guardrails and full-stack products. Open to internships.
+
+## Projects
+- Git-Mind: when CI fails, an AI writes the fix, proves it with the project's own tests and opens a pull request (14/14 benchmark runs). https://github.com/Yuvraj-Malik/GitMind
+- Gauntlet: red-team benchmark and runtime guard for AI agents that move money via PayPal; attack success cut from 48% to 4%. https://github.com/Yuvraj-Malik/Gauntlet
+- ResrvIt: campus room and lab-equipment booking system (Java 21, Spring Boot, PostgreSQL).
+- Acute Pancreatitis Risk Platform: explainable clinical mortality-risk tool (FastAPI, React, SHAP).
+- Zelo: macOS Spotlight rebuilt for Windows with an on-device AI (Rust, Tauri).
+- Spatial Console, Code Vault, ICH Segmentation GAN, AI Pose Detection, Jarvis.
+
+## Experience
+- Technical Secretary, LEAD Society, TIET (2026–present)
+- Web Development Intern, SkillCraft Technology (2026)
+- AI/ML Intern, Auraflo (2025)
+
+## Links
+- Portfolio: https://yuvrajm.dev/
+- Résumé: https://yuvrajm.dev/Resume_Yuvraj_Malik.pdf
+- GitHub: https://github.com/Yuvraj-Malik
+- LinkedIn: https://www.linkedin.com/in/yuvraj-malik27
+- Email: yuvraj.malik003@gmail.com

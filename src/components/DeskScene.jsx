@@ -203,7 +203,7 @@ function laptopMessage(label, msg) {
   });
 }
 
-export default function DeskScene({ dark, setDark }) {
+export default function DeskScene({ dark, setDark, onReady }) {
   const mountRef = useRef(null);
   const apiRef = useRef(null);
   const [toast, setToast] = useState("");
@@ -211,6 +211,7 @@ export default function DeskScene({ dark, setDark }) {
   const toastTimer = useRef(null);
   const darkRef = useRef(dark);
   const setDarkRef = useRef(setDark);
+  const onReadyRef = useRef(onReady);
 
   useEffect(() => {
     darkRef.current = dark;
@@ -800,9 +801,13 @@ export default function DeskScene({ dark, setDark }) {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
     let raf;
-    const tick = () => {
+    // ~30fps is plenty for steam and dragging, and halves GPU/CPU work.
+    let lastFrame = 0;
+    const tick = (now = 0) => {
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
+      if (!drag && now - lastFrame < 33) return;
+      lastFrame = now;
       const t = clock.getElapsedTime();
       if (!reduced) {
         steam.forEach((s, i) => {
@@ -817,7 +822,10 @@ export default function DeskScene({ dark, setDark }) {
     camera.position.copy(camBase);
     camera.lookAt(lookAt);
     tick();
-    const readyId = requestAnimationFrame(() => setReady(true));
+    const readyId = requestAnimationFrame(() => {
+      setReady(true);
+      onReadyRef.current?.();
+    });
 
     apiRef.current = {
       applyTheme,

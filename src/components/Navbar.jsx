@@ -386,7 +386,7 @@ export default function Navbar({ dark, setDark }) {
           </a>
 
           {/* Mobile hamburger */}
-          <button className="nb-ham" onClick={() => setMobileOpen(true)}>
+          <button aria-label="Open menu" className="nb-ham" onClick={() => setMobileOpen(true)}>
             <svg
               width="20"
               height="14"
