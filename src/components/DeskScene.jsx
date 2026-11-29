@@ -9,7 +9,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 // laptop = projects, wall cards = journey, sticky notes = easter eggs.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "desk-layout-v6";
+const STORAGE_KEY = "desk-layout-v7";
 const DESK = { w: 4.6, d: 2.0, y: 1.5 }; // desk top size + height
 const WALL_Z = -1.55; // the plane the wall items float on
 const BOARD = { x: -1.3, y: 3.38, w: 2.7, h: 1.8 }; // blackboard on the wall
@@ -21,6 +21,7 @@ const DEFAULTS = {
   mug: [0.3, 0.5, 0],
   lamp: [1.65, -0.5, 0],
   books: [1.05, 0.55, 0.12],
+  controller: [-0.3, 0.68, -0.25],
   cardLead: [1.2, 3.85],
   cardAura: [1.2, 3.25],
   cardSkill: [1.2, 2.65],
@@ -153,6 +154,73 @@ function stickyNote(text, color) {
     const top = h / 2 + 18 - ((lines.length - 1) * lh) / 2;
     lines.forEach((l, i) => g.fillText(l, w / 2, top + i * lh));
   }, 512, 512);
+}
+
+// Gaming-laptop keyboard: dark keys with a soft white backlight.
+function keyboardTexture() {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = "#0c0d10";
+    g.fillRect(0, 0, w, h);
+    const rows = [14, 14, 13, 12, 11];
+    const kh = (h - 70) / 6;
+    rows.forEach((n, r) => {
+      const kw = (w - 60) / n;
+      for (let i = 0; i < n; i += 1) {
+        const x = 30 + i * kw;
+        const y = 24 + r * (kh + 6);
+        g.shadowColor = "rgba(220,235,255,0.9)";
+        g.shadowBlur = 10;
+        g.fillStyle = "#1b1d22";
+        g.beginPath();
+        g.roundRect(x + 4, y, kw - 8, kh, 6);
+        g.fill();
+        g.shadowBlur = 0;
+        g.fillStyle = "rgba(225,238,255,0.55)";
+        g.fillRect(x + kw / 2 - 6, y + kh / 2 - 2, 12, 4);
+      }
+    });
+    // space bar row
+    const y = 24 + 5 * (kh + 6);
+    g.shadowColor = "rgba(220,235,255,0.9)";
+    g.shadowBlur = 10;
+    g.fillStyle = "#1b1d22";
+    g.beginPath();
+    g.roundRect(w * 0.28, y, w * 0.44, kh, 6);
+    g.fill();
+  }, 1024, 440);
+}
+
+// Original "wizard academy" mug wrap: deep maroon, gold bands, a star-and-crescent crest.
+function mugWrapTexture() {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = "#5a1414";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#c9a227";
+    g.fillRect(0, 18, w, 10);
+    g.fillRect(0, h - 28, w, 10);
+    g.fillStyle = "rgba(201,162,39,0.35)";
+    g.fillRect(0, 34, w, 3);
+    g.fillRect(0, h - 37, w, 3);
+    // Yuvraj's YM monogram (as in the preloader): upright Y, italic M.
+    const ym = (cx) => {
+      const cy = h / 2 + 34;
+      g.textBaseline = "alphabetic";
+      g.textAlign = "right";
+      g.fillStyle = "#e3c14f";
+      g.font = "400 150px 'Instrument Serif', Georgia, serif";
+      g.fillText("Y", cx + 4, cy);
+      g.textAlign = "left";
+      g.fillStyle = "rgba(227,193,79,0.62)";
+      g.font = "italic 400 150px 'Instrument Serif', Georgia, serif";
+      g.fillText("M", cx - 8, cy);
+    };
+    ym(w * 0.25);
+    ym(w * 0.75);
+    g.textAlign = "center";
+    g.fillStyle = "rgba(216,180,64,0.85)";
+    g.font = "italic 400 30px 'Instrument Serif', Georgia, serif";
+    g.fillText("mischief compiled", w / 2, h - 50);
+  }, 1024, 340);
 }
 
 // Full-screen message on the laptop (used when a sticky note is clicked).
@@ -309,19 +377,29 @@ export default function DeskScene({ dark, setDark, onReady }) {
       items[id] = { group, kind, onClick, half, shape: shape || { r: half } };
     };
 
+    let keyboardMat = null;
+
     // Laptop
     const laptop = new THREE.Group();
-    const alu = std(0xa2a9b2, { metalness: 1, roughness: 0.28 });
-    const base = mesh(new RoundedBoxGeometry(1.2, 0.035, 0.82, 3, 0.015), alu, laptop);
-    base.position.y = 0.02;
-    const keys = mesh(new THREE.PlaneGeometry(1.0, 0.42), std(0x1b1f25, { metalness: 0.2, roughness: 0.8 }), laptop);
+    // Black gaming-laptop chassis (thicker base, angular rear vents, backlit keys)
+    const alu = std(0x17191d, { metalness: 0.75, roughness: 0.32 });
+    const base = mesh(new RoundedBoxGeometry(1.24, 0.05, 0.84, 3, 0.012), alu, laptop);
+    base.position.y = 0.026;
+    const vent = mesh(new THREE.BoxGeometry(1.0, 0.03, 0.04), std(0x0b0c0e, { metalness: 0.4, roughness: 0.6 }), laptop);
+    vent.position.set(0, 0.03, -0.42);
+    const keys = mesh(new THREE.PlaneGeometry(1.04, 0.44), new THREE.MeshStandardMaterial({ map: keyboardTexture(), emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0, roughness: 0.7 }), laptop);
+    keys.material.emissiveMap = keys.material.map;
     keys.rotation.x = -Math.PI / 2;
-    keys.position.set(0, 0.039, 0.02);
+    keys.position.set(0, 0.052, -0.02);
+    const pad = mesh(new THREE.PlaneGeometry(0.36, 0.2), std(0x101215, { metalness: 0.5, roughness: 0.4 }), laptop);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(0, 0.052, 0.3);
+    keyboardMat = keys.material;
     const lid = new THREE.Group();
     lid.position.set(0, 0.04, -0.4);
     lid.rotation.x = -0.26;
     laptop.add(lid);
-    mesh(new RoundedBoxGeometry(1.2, 0.78, 0.022, 3, 0.011), alu, lid).position.y = 0.39;
+    mesh(new RoundedBoxGeometry(1.24, 0.8, 0.024, 3, 0.01), alu, lid).position.y = 0.39;
     const projectsTex = laptopScreen();
     const screenMat = new THREE.MeshBasicMaterial({ map: projectsTex, toneMapped: false });
     const screen = mesh(new THREE.PlaneGeometry(1.12, 0.7), screenMat, lid);
@@ -339,7 +417,7 @@ export default function DeskScene({ dark, setDark, onReady }) {
         screenMat.needsUpdate = true;
       }, 4500 + msg.length * 45);
     };
-    screen.position.set(0, 0.4, 0.012);
+    screen.position.set(0, 0.4, 0.0145);
     screen.castShadow = false;
     laptop.scale.setScalar(1.3);
     scene.add(laptop);
@@ -350,9 +428,19 @@ export default function DeskScene({ dark, setDark, onReady }) {
 
     // Mug + steam
     const mug = new THREE.Group();
-    const ceramic = std(0xf1f2f4, { metalness: 0.05, roughness: 0.45 });
-    mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.34, 48), ceramic, mug).position.y = 0.17;
-    const handle = mesh(new THREE.TorusGeometry(0.08, 0.022, 12, 32), ceramic, mug);
+    const ceramic = std(0x5a1414, { metalness: 0.05, roughness: 0.35 });
+    const wrap = new THREE.MeshStandardMaterial({ map: mugWrapTexture(), metalness: 0.1, roughness: 0.35 });
+    const body = mesh(new THREE.CylinderGeometry(0.15, 0.135, 0.34, 64, 1, true), wrap, mug);
+    body.position.y = 0.17;
+    body.rotation.y = Math.PI / 2;
+    mesh(new THREE.CircleGeometry(0.135, 48), ceramic, mug).rotation.x = Math.PI / 2;
+    const gold = std(0xc9a227, { metalness: 1, roughness: 0.25 });
+    const rimRing = mesh(new THREE.TorusGeometry(0.15, 0.008, 8, 64), gold, mug);
+    rimRing.rotation.x = Math.PI / 2;
+    rimRing.position.y = 0.34;
+    const inner = mesh(new THREE.CylinderGeometry(0.142, 0.13, 0.33, 48, 1, true), std(0xf3ead8, { metalness: 0, roughness: 0.5, side: THREE.BackSide }), mug);
+    inner.position.y = 0.175;
+    const handle = mesh(new THREE.TorusGeometry(0.08, 0.022, 12, 32), gold, mug);
     handle.position.set(0.19, 0.18, 0);
     const coffee = mesh(new THREE.CircleGeometry(0.135, 32), std(0x3b2414, { metalness: 0, roughness: 0.15 }), mug);
     coffee.rotation.x = -Math.PI / 2;
@@ -410,6 +498,74 @@ export default function DeskScene({ dark, setDark, onReady }) {
       setDarkRef.current?.(next);
       showOnLaptop("lamp", next ? "Lamp on. Night mode. The best bugs get fixed after midnight." : "Lamp off. Daylight mode. Briefly touching grass.");
     }, 0.25, { r: 0.3 });
+
+    // Game controller
+    const pad3 = new THREE.Group();
+    const padMat = std(0x0e0f12, { metalness: 0.45, roughness: 0.35 });
+    const shell = mesh(new RoundedBoxGeometry(0.44, 0.07, 0.22, 4, 0.03), padMat, pad3);
+    shell.position.y = 0.05;
+    [-1, 1].forEach((sx) => {
+      const grip = mesh(new THREE.SphereGeometry(0.1, 24, 16), padMat, pad3);
+      grip.scale.set(0.9, 0.55, 1.35);
+      grip.position.set(sx * 0.19, 0.045, 0.08);
+      grip.rotation.y = sx * 0.35;
+    });
+    const stickMat = std(0xc9a227, { metalness: 1, roughness: 0.3 });
+    [[-0.09, 0.04], [0.08, 0.06]].forEach(([x, z]) => {
+      const st = mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.035, 20), stickMat, pad3);
+      st.position.set(x, 0.1, z);
+    });
+    const dpadMat = std(0xc9a227, { metalness: 1, roughness: 0.3 });
+    const d1 = mesh(new THREE.BoxGeometry(0.075, 0.012, 0.025), dpadMat, pad3);
+    d1.position.set(-0.14, 0.088, -0.03);
+    const d2 = mesh(new THREE.BoxGeometry(0.025, 0.012, 0.075), dpadMat, pad3);
+    d2.position.set(-0.14, 0.088, -0.03);
+    [[0.15, -0.065, 0x5eead4], [0.185, -0.03, 0xf87171], [0.115, -0.03, 0x60a5fa], [0.15, 0.005, 0xfbbf24]].forEach(([x, z, c]) => {
+      const b = mesh(new THREE.SphereGeometry(0.014, 12, 12), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.4 }), pad3);
+      b.position.set(x, 0.09, z);
+    });
+    const lightBar = mesh(new THREE.BoxGeometry(0.22, 0.006, 0.01), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.6 }), pad3);
+    // "Wanted level" decal: five stars across the top of the controller
+    const wanted = mesh(
+      new THREE.PlaneGeometry(0.26, 0.065),
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        map: canvasTexture((g, w, h) => {
+          g.font = "700 96px Georgia, serif";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          for (let i = 0; i < 5; i += 1) {
+            g.fillStyle = i < 5 ? "#f5d061" : "#555";
+            g.strokeStyle = "#000";
+            g.lineWidth = 6;
+            g.strokeText("★", (w / 5) * (i + 0.5), h / 2 + 4);
+            g.fillText("★", (w / 5) * (i + 0.5), h / 2 + 4);
+          }
+        }, 512, 128),
+      }),
+      pad3,
+    );
+    wanted.rotation.x = -Math.PI / 2;
+    wanted.position.set(0, 0.09, -0.068);
+    wanted.renderOrder = 2;
+    wanted.castShadow = false;
+    lightBar.position.set(0, 0.07, -0.112);
+    lightBar.castShadow = false;
+    pad3.scale.setScalar(1.4);
+    scene.add(pad3);
+    const GG = [
+      "Wanted level: ★★★★★. Five recruiters in pursuit. Not even trying to lose them.",
+      "Mission passed. Respect +. Pull request merged.",
+      "Here we go again… one more side project, then I’ll sleep. Probably.",
+      "Wasted? Nah. Just a failing build. Respawning with a fix.",
+    ];
+    let ggIdx = 0;
+    register("controller", pad3, "desk", () => {
+      showOnLaptop("controller", GG[ggIdx % GG.length]);
+      ggIdx += 1;
+    }, 0.36, { r: 0.36 });
 
     // Books
     const books = new THREE.Group();
@@ -678,6 +834,7 @@ export default function DeskScene({ dark, setDark, onReady }) {
       bulbMat.emissiveIntensity = isDark ? 3.2 : 0;
       bulbMat.color.set(isDark ? 0xfff6e0 : 0x3a4250);
       spot.intensity = isDark ? 22 : 0;
+      if (keyboardMat) keyboardMat.emissiveIntensity = isDark ? 0.55 : 0.08;
       Object.values(cardMeshes).forEach((c) => {
         c.m.material.map?.dispose();
         c.m.material.map = roleCard(c.title, c.sub, c.accent, t);
