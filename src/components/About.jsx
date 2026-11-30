@@ -1,4 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, Suspense, lazy } from "react";
+
+const SkillsShelf = lazy(() => import("./SkillsShelf"));
+
+// The 3D skills shelf inside the About panel. Loads only once the panel is
+// near the screen, so it never slows the first load.
+function ShelfPanel({ dark }) {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        setNear(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div id="skills" ref={ref} style={{ scrollMarginTop: 90, flex: 1, display: "flex", flexDirection: "column" }}>
+      <div style={{ position: "relative", width: "100%", flex: 1, minHeight: 460 }}>
+        {near && (
+          <Suspense fallback={null}>
+            <SkillsShelf dark={dark} compact />
+          </Suspense>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // ─── Dark mode hook ───────────────────────────────────────────────────────────
 function useDarkMode() {
@@ -98,50 +130,6 @@ const PROJECTS = [
 ];
 
 // ─── Skill data ───────────────────────────────────────────────────────────────
-const skillGroups = [
-  {
-    id: "core",
-    label: "Core Stack",
-    skills: [
-      { name: "Python", context: "AI · agents · FastAPI" },
-      { name: "JavaScript / TS", context: "React · Node · Tauri UIs" },
-      { name: "Java", context: "Spring Boot · JPA · Security" },
-      { name: "React", context: "UIs · SPAs · components" },
-      { name: "Node.js", context: "Express · queues · real-time" },
-      { name: "FastAPI", context: "ML serving · validation" },
-      { name: "SQL", context: "PostgreSQL · MySQL · Flyway" },
-      { name: "MongoDB", context: "NoSQL · data modeling" },
-    ],
-  },
-  {
-    id: "ai",
-    label: "AI & Systems",
-    skills: [
-      { name: "PyTorch", context: "GANs · training · eval" },
-      { name: "TensorFlow", context: "TF Lite · MoveNet" },
-      { name: "LLM Agents", context: "tool calling · RAG · guards" },
-      { name: "OpenCV", context: "vision · image processing" },
-      { name: "MediaPipe", context: "hands · pose tracking" },
-      { name: "scikit-learn", context: "ensembles · SHAP" },
-      { name: "Rust", context: "Tauri · native desktop" },
-      { name: "NumPy / Pandas", context: "numerical · data wrangling" },
-    ],
-  },
-  {
-    id: "tools",
-    label: "Tools",
-    skills: [
-      { name: "Docker", context: "containers · Render deploys" },
-      { name: "Redis + BullMQ", context: "job queues · pub/sub" },
-      { name: "Git & GitHub", context: "webhooks · Actions · PRs" },
-      { name: "Playwright", context: "browser automation · tests" },
-      { name: "C / C++", context: "systems · DSA · low-level" },
-      { name: "Data Structures", context: "problem solving · LeetCode" },
-      { name: "Arduino", context: "hardware · prototyping" },
-      { name: "Postman", context: "API testing · debugging" },
-    ],
-  },
-];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -525,9 +513,8 @@ function ProblemsView({ dark, c }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function About() {
   const dark = useDarkMode();
-  const [tab, setTab] = useState("core");
   const [activeView, setActiveView] = useState("skills");
-  const [filterType, setFilterType] = useState("all");
+  const [filterType] = useState("all");
   const [selectedProject, setSelectedProject] = useState(null);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [isNarrow, setIsNarrow] = useState(() => window.innerWidth < 1024);
@@ -556,7 +543,6 @@ export default function About() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const group = skillGroups.find((g) => g.id === tab);
   const filteredProjects = PROJECTS.filter(
     (p) => p.featured && (filterType === "all" || p.type === filterType),
   );
@@ -581,30 +567,11 @@ export default function About() {
     photoIcon: dark ? "#444" : "#ccc",
   };
 
-  const statCards = [
-    {
-      label: "End-to-End Projects",
-      value: "10+",
-      view: "projects",
-      filter: "all",
-    },
-    {
-      label: "Algorithmic Problems",
-      value: "500+",
-      view: "problems",
-      filter: null,
-    },
-    { label: "AI-Driven Systems", value: "6", view: "projects", filter: "ai" },
-  ];
 
-  function handleStatClick(card) {
-    if (card.filter !== null) setFilterType(card.filter);
-    setSelectedProject(null);
-    setActiveView(card.view);
-  }
+
 
   const panelLabel = {
-    skills: "Skills & Expertise",
+    skills: "● Skills · pick a project or open a book",
     projects: filterType === "ai" ? "AI-Driven Systems" : "Featured Projects",
     detail: "Project Detail",
     problems: "Algorithmic Problems",
@@ -707,7 +674,7 @@ export default function About() {
               display: "grid",
               gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr",
               gap: isNarrow ? 40 : 64,
-              alignItems: "start",
+              alignItems: "stretch",
             }}
           >
             {/* ── LEFT ── */}
@@ -858,12 +825,25 @@ export default function About() {
                       ),
                     )}
                   </div>
+                  <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 0, minWidth: 220 }}>
+                    {[
+                      ["Building", "Gauntlet v2"],
+                      ["Leading", "LEAD Society, TIET"],
+                      ["Learning", "Offensive security"],
+                      ["Off-duty", "Ranked matches"],
+                    ].map(([k, v]) => (
+                      <div key={k} style={{ display: "grid", gridTemplateColumns: "78px 1fr", gap: 10, padding: "7px 0", borderBottom: `1px solid ${c.divider}` }}>
+                        <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: c.subtext, paddingTop: 2 }}>{k}</span>
+                        <span style={{ fontSize: 13.5, color: c.heading }}>{v}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* ── RIGHT ── */}
-            <div className="about-a3">
+            <div className="about-a3" style={{ display: "flex", flexDirection: "column" }}>
               {/* Panel header */}
               <div
                 style={{
@@ -906,7 +886,7 @@ export default function About() {
                       (e.currentTarget.style.color = dark ? "#999" : "#666")
                     }
                   >
-                    ← Skills
+                    ← Back
                   </button>
                 )}
               </div>
@@ -915,44 +895,9 @@ export default function About() {
               <div
                 className="panel-fade"
                 key={activeView + filterType + (selectedProject?.id || "")}
-                style={{ minHeight: isNarrow ? "auto" : "320px" }}
+                style={{ minHeight: isNarrow ? "auto" : "320px", flex: 1, display: "flex", flexDirection: "column" }}
               >
-                {activeView === "skills" && (
-                  <>
-                    <div
-                      style={{
-                        display: "flex",
-                        borderBottom: `1px solid ${c.divider}`,
-                        marginBottom: 4,
-                      }}
-                    >
-                      {skillGroups.map((g) => (
-                        <button
-                          key={g.id}
-                          className="about-stab"
-                          onClick={() => setTab(g.id)}
-                          style={{
-                            color: tab === g.id ? c.tabActive : c.tabInactive,
-                            borderBottomColor:
-                              tab === g.id ? c.tabBorder : "transparent",
-                          }}
-                        >
-                          {g.label}
-                        </button>
-                      ))}
-                    </div>
-                    <div>
-                      {group?.skills.map((skill, i) => (
-                        <SkillRow
-                          key={`${tab}-${skill.name}`}
-                          skill={skill}
-                          dark={dark}
-                          index={i}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
+                {activeView === "skills" && <ShelfPanel dark={dark} />}
 
                 {activeView === "projects" && (
                   <ProjectsList
@@ -983,110 +928,6 @@ export default function About() {
                 )}
               </div>
 
-              {/* Stat cards — below panel */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr 1fr",
-                  gap: 10,
-                  marginTop: 24,
-                }}
-              >
-                {statCards.map((s) => {
-                  const isActive =
-                    activeView === s.view &&
-                    (s.filter === null || filterType === s.filter);
-                  return (
-                    <div
-                      key={s.label}
-                      className="stat-card"
-                      onClick={() => handleStatClick(s)}
-                      style={{
-                        border: `1px solid ${isActive ? c.cardActive : c.cardBorder}`,
-                        borderRadius: 10,
-                        padding: "14px 8px",
-                        textAlign: "center",
-                        background: isActive
-                          ? dark
-                            ? "rgba(255,255,255,0.05)"
-                            : "rgba(0,0,0,0.03)"
-                          : c.cardBg,
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isActive)
-                          e.currentTarget.style.borderColor = dark
-                            ? "#555"
-                            : "#aaa";
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive)
-                          e.currentTarget.style.borderColor = c.cardBorder;
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontFamily: "'Instrument Serif', Georgia, serif",
-                          fontSize: 26,
-                          color: c.heading,
-                          marginBottom: 4,
-                          letterSpacing: "-0.02em",
-                        }}
-                      >
-                        {s.value}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: "'DM Mono', monospace",
-                          fontSize: 10,
-                          color: c.subtext,
-                          letterSpacing: "0.12em",
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        {s.label}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Statement — always visible */}
-              <div
-                style={{
-                  marginTop: 10,
-                  border: `1px solid ${c.stripBorder}`,
-                  borderRadius: 10,
-                  padding: "20px 20px",
-                  background: c.stripBg,
-                  marginBottom: 8,
-                }}
-              >
-                <p
-                  style={{
-                    margin: "0 0 6px 0",
-                    fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: 18,
-                    fontWeight: 400,
-                    letterSpacing: "-0.01em",
-                    color: c.heading,
-                    lineHeight: 1.2,
-                  }}
-                >
-                  Drawn to Complexity
-                </p>
-                <p
-                  style={{
-                    margin: 0,
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 11.5,
-                    color: c.stripText,
-                    lineHeight: 1.65,
-                    letterSpacing: "0.02em",
-                  }}
-                >
-                  Motivated by problems that demand more than a quick fix.
-                </p>
-              </div>
             </div>
           </div>
         </div>
