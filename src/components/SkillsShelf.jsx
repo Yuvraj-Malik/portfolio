@@ -142,6 +142,8 @@ export default function SkillsShelf({ dark, compact = false }) {
   const [phase, setPhase] = useState("fly"); // fly → closed → open → closing → fly
   const [filter, setFilter] = useState(null); // project id or null
   const [cubeMsg, setCubeMsg] = useState("");
+  const [spread, setSpread] = useState(0); // which two-page spread is showing
+  const [turning, setTurning] = useState(null); // { dir: 1 | -1, from }
   const filterRef = useRef(null);
   const [ready, setReady] = useState(false);
 
@@ -462,6 +464,8 @@ export default function SkillsShelf({ dark, compact = false }) {
       hovered = -1;
       setCard(null);
       setPhase("fly");
+      setSpread(0);
+      setTurning(null);
       setOpen({
         data: items[idx].data,
         kind: items[idx].kind,
@@ -603,14 +607,20 @@ export default function SkillsShelf({ dark, compact = false }) {
   const closeBook = () => {
     if (!open || phase === "closing") return;
     if (open.data.special) { apiRef.current?.close(); return; }
+    setTurning(null);
     setPhase("closing");
     setTimeout(() => setPhase("fly"), 760);
     setTimeout(() => apiRef.current?.close(), 1180);
   };
   const closeRef = useRef(closeBook);
+  const turnRef = useRef(() => {});
   useEffect(() => { closeRef.current = closeBook; });
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") closeRef.current(); };
+    const onKey = (e) => {
+      if (e.key === "Escape") closeRef.current();
+      if (e.key === "ArrowRight") turnRef.current(1);
+      if (e.key === "ArrowLeft") turnRef.current(-1);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -645,6 +655,100 @@ export default function SkillsShelf({ dark, compact = false }) {
   const leafDelay = (k) => (isOpen ? 90 + k * 110 : (LEAVES - k) * 70);
   const projOf = filter ? PROJECTS[filter] : null;
 
+  // Pages: 0 = about the skill, then up to 3 projects per page, then a closing page.
+  const perPage = pageH < 260 ? 1 : pageH < 320 ? 2 : 3;
+  const used = open && !open.data.special ? open.data.used : [];
+  const chunks = [];
+  for (let k = 0; k < used.length; k += perPage) chunks.push(used.slice(k, k + perPage));
+  if (!chunks.length) chunks.push([]);
+  const pageCount = 1 + chunks.length;
+  const spreads = Math.ceil(pageCount / 2);
+  const canNext = spread < spreads - 1;
+  const canPrev = spread > 0;
+  const turnPage = (dir) => {
+    if (!isOpen || turning) return;
+    if (dir > 0 && !canNext) return;
+    if (dir < 0 && !canPrev) return;
+    setTurning({ dir, from: spread });
+  };
+  useEffect(() => { turnRef.current = turnPage; });
+  const endTurn = () => {
+    if (!turning) return;
+    setSpread(turning.from + turning.dir);
+    setTurning(null);
+  };
+  // What each static half shows while a page is mid-turn
+  const leftN = turning?.dir < 0 ? 2 * (turning.from - 1) : 2 * spread;
+  const rightN = turning?.dir > 0 ? 2 * (turning.from + 1) + 1 : 2 * spread + 1;
+  // The turning leaf: front = a right-hand page, back = a left-hand page
+  const leafFront = turning ? (turning.dir > 0 ? 2 * turning.from + 1 : 2 * (turning.from - 1) + 1) : 0;
+  const leafBack = turning ? (turning.dir > 0 ? 2 * (turning.from + 1) : 2 * turning.from) : 0;
+
+  const renderPage = (n, side) => {
+    const ink = "#1d1b17", dim = "#5d5547", faint = "#7a705f";
+    const num = <div style={{ position: "absolute", bottom: 5, left: 0, right: 0, textAlign: "center", fontFamily: serif, fontStyle: "italic", fontSize: 11, color: "#9a8f7a" }}>{n + 1}</div>;
+    const corner = side === "r" && canNext && n === 2 * spread + 1 && !turning;
+    const back = side === "l" && canPrev && n === 2 * spread && !turning;
+    let body;
+    if (n === 0) {
+      body = (
+        <>
+          <div style={{ fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: faint }}>{open.kind}</div>
+          <div style={{ fontFamily: serif, fontSize: Math.min(42, pageW / 6), lineHeight: 1.02, margin: "10px 0 14px", color: ink }}>{open.data.name}</div>
+          <div style={{ width: 28, height: 2, background: open.data.cloth, marginBottom: 14 }} />
+          {used.length > 0 ? (
+            <>
+              <div style={{ fontFamily: serif, fontSize: 46, lineHeight: 1, color: ink }}>{used.length}<span style={{ fontSize: 20, color: faint }}> / {TOTAL}</span></div>
+              <div style={{ fontSize: 12, color: dim, marginTop: 4 }}>featured projects use it</div>
+              {chunks.length > 1 && pageH >= 260 && <div style={{ fontFamily: mono, fontSize: 9.5, letterSpacing: "0.1em", color: faint, marginTop: 12 }}>{chunks.length} pages →</div>}
+            </>
+          ) : (
+            <div style={{ fontSize: 12.5, color: dim, lineHeight: 1.5 }}>{open.data.note}</div>
+          )}
+          <button onClick={closeBook} style={{ position: "absolute", left: 22, bottom: 24, background: "none", border: 0, padding: 0, cursor: "pointer", fontFamily: mono, fontSize: 9.5, letterSpacing: "0.12em", textTransform: "uppercase", color: faint }}>× close · esc</button>
+        </>
+      );
+    } else if (n <= chunks.length) {
+      const list = chunks[n - 1];
+      body = (
+        <>
+          <div style={{ fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: faint, marginBottom: 6 }}>
+            {n === 1 ? (used.length ? "Where I used it" : "Where I use it") : "Where I used it, cont."}
+          </div>
+          {list.length === 0 && <p style={{ fontSize: 13, lineHeight: 1.55, color: dim }}>Not in a featured project yet. {open.data.note}</p>}
+          {list.map((id) => (
+            <a key={id} href={`#${id}`} className="bk-proj" onClick={(e) => { e.preventDefault(); goTo(id); }}>
+              <span className="bk-pn" style={{ fontFamily: serif, fontSize: 18, color: ink }}>{PROJECTS[id][0]} <span style={{ fontFamily: mono, fontSize: 11, color: faint }}>↗</span></span>
+              <span style={{ display: "block", fontSize: 12, lineHeight: 1.45, color: dim, marginTop: 2 }}>{PROJECTS[id][1]}</span>
+            </a>
+          ))}
+        </>
+      );
+    } else {
+      body = (
+        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+          <div style={{ fontFamily: serif, fontStyle: "italic", fontSize: 22, color: faint }}>fin.</div>
+          <button onClick={closeBook} style={{ background: "none", border: 0, cursor: "pointer", fontFamily: mono, fontSize: 9.5, letterSpacing: "0.12em", textTransform: "uppercase", color: faint }}>close book · esc</button>
+        </div>
+      );
+    }
+    return (
+      <div style={{ position: "absolute", inset: 0, padding: side === "r" ? "18px 18px 44px 22px" : "20px 22px 44px 20px", overflow: "hidden" }}>
+        {body}
+        {num}
+        {corner && (
+          <>
+            <button className="bk-corner" aria-label="Turn the page" onClick={() => turnPage(1)} />
+            <button onClick={() => turnPage(1)} style={{ position: "absolute", right: 34, bottom: 24, background: "none", border: 0, padding: 0, cursor: "pointer", fontFamily: mono, fontSize: 9.5, letterSpacing: "0.12em", textTransform: "uppercase", color: faint }}>turn page →</button>
+          </>
+        )}
+        {back && (
+          <button onClick={() => turnPage(-1)} aria-label="Previous page" style={{ position: "absolute", left: 20, bottom: 24, background: "none", border: 0, padding: 0, cursor: "pointer", fontFamily: mono, fontSize: 9.5, letterSpacing: "0.12em", textTransform: "uppercase", color: faint }}>← back</button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div style={{ position: "relative", width: "100%", ...(compact ? { position: "absolute", inset: 0 } : { aspectRatio: "16 / 9", minHeight: 360 }) }}>
       <style>{`
@@ -653,7 +757,16 @@ export default function SkillsShelf({ dark, compact = false }) {
         .bk-paper-l { background: linear-gradient(270deg, #e3d9c3 0%, #f2ebdb 9%, #f6f0e2 100%); color:#1d1b17; }
         .bk-proj { display:block; text-decoration:none; padding:8px 0; border-top:1px solid rgba(60,50,30,0.14); }
         .bk-proj:hover .bk-pn { text-decoration: underline; text-underline-offset: 3px; }
-        .bk-scroll::-webkit-scrollbar { width: 0; }
+        .bk-corner { position:absolute; right:0; bottom:0; width:30px; height:30px; border:0; padding:0; cursor:pointer;
+          background: linear-gradient(315deg, transparent 50%, #e2d7bf 50%, #f8f3e8 72%, #d9cdb2 100%);
+          box-shadow: -2px -2px 5px rgba(60,40,10,0.18); border-top-left-radius: 2px; transition: width 220ms cubic-bezier(.16,1,.3,1), height 220ms cubic-bezier(.16,1,.3,1); }
+        .bk-corner:hover, .bk-corner:focus-visible { width:44px; height:44px; outline:none; }
+        @keyframes bk-turn-f { from { transform: translateZ(9px) rotateY(0deg); } to { transform: translateZ(9px) rotateY(-180deg); } }
+        @keyframes bk-turn-b { from { transform: translateZ(9px) rotateY(-180deg); } to { transform: translateZ(9px) rotateY(0deg); } }
+        @keyframes bk-shade { 0% { opacity: 0 } 50% { opacity: .55 } 100% { opacity: 0 } }
+        .bk-turn { animation: 720ms cubic-bezier(.45,.05,.25,1) both; }
+        .bk-turn-shade { animation: bk-shade 720ms ease both; }
+        @media (prefers-reduced-motion: reduce) { .bk-turn, .bk-turn-shade { animation-duration: 1ms; } }
         .sk-pills { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:1px; }
         .sk-pills::-webkit-scrollbar { display:none; }
         .sk-pill { flex:0 0 auto; font-family:${mono}; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:6px 10px; border-radius:6px; cursor:pointer;
@@ -776,19 +889,7 @@ export default function SkillsShelf({ dark, compact = false }) {
             {/* right page: the projects */}
             <div className="bk-paper" style={{ position: "absolute", left: pageW, top: 0, width: pageW, height: pageH, borderRadius: "0 3px 3px 0", transform: "translateZ(0px)",
               boxShadow: "1px 0 0 #e2d8c2, 2px 0 0 #d4c9b0, 3px 0 0 #e2d8c2, 4px 1px 0 #cfc3a8, inset 16px 0 18px -14px rgba(60,40,10,0.35)" }}>
-              <div className="bk-scroll" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 26, padding: "18px 18px 4px 22px", overflowY: "auto" }}>
-                <div style={{ fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#7a705f", marginBottom: 6 }}>
-                  {open.data.used.length ? "Where I used it" : "Where I use it"}
-                </div>
-                {open.data.used.length === 0 && <p style={{ fontSize: 13, lineHeight: 1.55, color: "#5d5547" }}>Not in a featured project yet. {open.data.note}</p>}
-                {open.data.used.map((id) => (
-                  <a key={id} href={`#${id}`} className="bk-proj" onClick={(e) => { e.preventDefault(); goTo(id); }}>
-                    <span className="bk-pn" style={{ fontFamily: serif, fontSize: 18, color: "#1d1b17" }}>{PROJECTS[id][0]} <span style={{ fontFamily: mono, fontSize: 11, color: "#7a705f" }}>↗</span></span>
-                    <span style={{ display: "block", fontSize: 12, lineHeight: 1.45, color: "#5d5547", marginTop: 2 }}>{PROJECTS[id][1]}</span>
-                  </a>
-                ))}
-              </div>
-              <div style={{ position: "absolute", bottom: 8, left: 0, right: 0, textAlign: "center", fontFamily: serif, fontStyle: "italic", fontSize: 12, color: "#9a8f7a" }}>{open.data.used.length + 1}</div>
+              {renderPage(rightN, "r")}
             </div>
 
             {/* leaves: blank ones flutter past, the last one carries the left page */}
@@ -803,27 +904,37 @@ export default function SkillsShelf({ dark, compact = false }) {
                 }}>
                   <div className="bk-face bk-paper" style={{ borderRadius: "0 3px 3px 0" }} />
                   <div className="bk-face bk-paper-l" style={{ transform: "rotateY(180deg)", borderRadius: "3px 0 0 3px", boxShadow: "inset -16px 0 18px -14px rgba(60,40,10,0.35)" }}>
-                    {last && (
-                      <div style={{ position: "absolute", inset: 0, padding: "20px 22px" }}>
-                        <div style={{ fontFamily: mono, fontSize: 9.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "#7a705f" }}>{open.kind}</div>
-                        <div style={{ fontFamily: serif, fontSize: Math.min(42, pageW / 6), lineHeight: 1.02, margin: "10px 0 14px", color: "#1d1b17" }}>{open.data.name}</div>
-                        <div style={{ width: 28, height: 2, background: open.data.cloth, marginBottom: 14 }} />
-                        {open.data.used.length > 0 ? (
-                          <>
-                            <div style={{ fontFamily: serif, fontSize: 46, lineHeight: 1, color: "#1d1b17" }}>{open.data.used.length}<span style={{ fontSize: 20, color: "#7a705f" }}> / {TOTAL}</span></div>
-                            <div style={{ fontSize: 12, color: "#5d5547", marginTop: 4 }}>featured projects use it</div>
-                          </>
-                        ) : (
-                          <div style={{ fontSize: 12.5, color: "#5d5547", lineHeight: 1.5 }}>{open.data.note}</div>
-                        )}
-                        <button onClick={closeBook} style={{ position: "absolute", left: 22, bottom: 14, background: "none", border: 0, padding: 0, cursor: "pointer", fontFamily: mono, fontSize: 9.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#7a705f" }}>← close book · esc</button>
-                        <div style={{ position: "absolute", bottom: 8, right: 0, left: 0, textAlign: "center", fontFamily: serif, fontStyle: "italic", fontSize: 12, color: "#9a8f7a" }}>1</div>
-                      </div>
-                    )}
+                    {last && renderPage(0, "l")}
                   </div>
                 </div>
               );
             })}
+
+            {/* left page on later spreads (sits over the first left page) */}
+            {isOpen && leftN > 0 && (
+              <div className="bk-paper-l" style={{ position: "absolute", left: 0, top: 0, width: pageW, height: pageH, borderRadius: "3px 0 0 3px", transform: "translateZ(6px)", boxShadow: "inset -16px 0 18px -14px rgba(60,40,10,0.35)" }}>
+                {renderPage(leftN, "l")}
+              </div>
+            )}
+
+            {/* the page being turned */}
+            {isOpen && turning && (
+              <div
+                className="bk-turn"
+                onAnimationEnd={(e) => { if (e.target === e.currentTarget) endTurn(); }}
+                style={{ position: "absolute", left: pageW, top: 0, width: pageW, height: pageH, transformOrigin: "left center", transformStyle: "preserve-3d",
+                  animationName: turning.dir > 0 ? "bk-turn-f" : "bk-turn-b" }}
+              >
+                <div className="bk-face bk-paper" style={{ borderRadius: "0 3px 3px 0", boxShadow: "inset 16px 0 18px -14px rgba(60,40,10,0.35)" }}>
+                  {renderPage(leafFront, "r")}
+                  <div className="bk-turn-shade" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(40,25,5,0.0), rgba(40,25,5,0.35))", pointerEvents: "none" }} />
+                </div>
+                <div className="bk-face bk-paper-l" style={{ transform: "rotateY(180deg)", borderRadius: "3px 0 0 3px", boxShadow: "inset -16px 0 18px -14px rgba(60,40,10,0.35)" }}>
+                  {renderPage(leafBack, "l")}
+                  <div className="bk-turn-shade" style={{ position: "absolute", inset: 0, background: "linear-gradient(270deg, rgba(40,25,5,0.0), rgba(40,25,5,0.35))", pointerEvents: "none" }} />
+                </div>
+              </div>
+            )}
 
             {/* front cover */}
             <div style={{
