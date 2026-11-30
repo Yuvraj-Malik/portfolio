@@ -311,9 +311,13 @@ export default function SkillsShelf({ dark, compact = false }) {
 
     // Mini Rubik's cube (bottom shelf, right)
     const rubik = new THREE.Group();
-    const faces = [0xd62828, 0xf77f00, 0xfcbf49, 0x2a9d8f, 0x1d4ed8, 0xf5f5f5];
+    // Standard scheme, one colour per side (box face order: +x, -x, +y, -y, +z, -z).
+    const faces = [0xd62828, 0xf77f00, 0xf5f5f5, 0xfcbf49, 0x2a9d8f, 0x1d4ed8];
+    const plastic = std(0x0d0d0f, { metalness: 0.2, roughness: 0.5 });
+    const sticker = faces.map((c) => std(c, { metalness: 0.1, roughness: 0.35 }));
     for (let x = -1; x <= 1; x += 1) for (let y = -1; y <= 1; y += 1) for (let z = -1; z <= 1; z += 1) {
-      const mats = [0, 1, 2, 3, 4, 5].map((k) => std(faces[(k + x + 2 * y + 3 * z + 9) % 6], { metalness: 0.1, roughness: 0.35 }));
+      const out = [x === 1, x === -1, y === 1, y === -1, z === 1, z === -1];
+      const mats = out.map((o, k) => (o ? sticker[k] : plastic));
       const cubie = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.1, 0.1, 2, 0.015), mats);
       cubie.position.set(x * 0.105, y * 0.105, z * 0.105);
       cubie.castShadow = true;
