@@ -117,7 +117,7 @@ const PROJECTS = [
     title: "Gauntlet",
     shortDescription: "Red-team benchmark and guard for AI agents that pay via PayPal.",
     highlights: [
-      "Five payment attack classes on real sandbox outcomes",
+      "Five payment attack classes in a simulated benchmark",
       "Provenance-based deterministic guard",
       "Attack success cut from 48% to 4%",
       "Zero wanted payments blocked",

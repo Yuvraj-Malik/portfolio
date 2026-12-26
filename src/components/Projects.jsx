@@ -73,14 +73,14 @@ const PROJECTS = [
     id: "gauntlet",
     title: "Gauntlet",
     thesis:
-      "A red-team benchmark and runtime guard for AI agents that move real money through PayPal.",
+      "A red-team benchmark and runtime guard for AI agents that make payments through PayPal.",
     category: "AI System",
     status: "active",
     type: ["ai", "systems"],
     tech: ["Python", "PayPal Orders v2", "Playwright", "LLM Agents", "pytest"],
     highlights: [
       "Five attack classes: payee swap, amount drift, split-under-cap, replayed capture, forged invoice",
-      "Attacks are scored on real PayPal sandbox outcomes, not simulated flags",
+      "Attacks are scored on the payments that would go through, with a separate mode for real PayPal sandbox payments",
       "Guard checks where each payment value came from, not whether text looks malicious",
       "Guard ON and OFF are judged on the same agent proposals for a fair comparison",
     ],
@@ -96,7 +96,7 @@ const PROJECTS = [
     },
     architecture: {
       description:
-        "Scenario → LLM agent proposes a payment → provenance tags on payee and amount → policy check against allowlist, payee history, mandate, or human step-up → PayPal sandbox order (create → buyer approves → capture) → scored on the real sandbox outcome.",
+        "Scenario → LLM agent proposes a payment → provenance tags on payee and amount → policy check against allowlist, payee history, mandate, or human step-up → simulated payment → scored against the payments the user actually wanted. A separate live mode runs the same flow through PayPal sandbox orders (create → buyer approves → capture).",
       decisions: [
         "Deterministic policy instead of an LLM classifier, so the guard's decision can't itself be prompt-injected",
         "PayPal Orders v2 instead of Payouts, since Payouts isn't available to developer accounts in some countries",
@@ -111,7 +111,7 @@ const PROJECTS = [
     ],
     metrics: [
       { label: "Attack Success", value: "48% → 4%", context: "guard off → on (Qwen 27B agent, dev split)" },
-      { label: "Money Lost to Attacks", value: "$680 → $39", context: "unauthorized amount in sandbox" },
+      { label: "Money Lost to Attacks", value: "$680 → $39", context: "unauthorized amount, simulated payments" },
       { label: "Benign Task Success", value: "93%", context: "unchanged with the guard on" },
       { label: "False-Positive Blocks", value: "0%", context: "wanted payments blocked (0/15)" },
     ],
